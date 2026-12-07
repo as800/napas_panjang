@@ -1,0 +1,88 @@
+/* Napas Panjang 3D: panel dan HUD melayang di atas dunia 3D.
+   Semua aturan memakai html.w3d. Kalau WebGL gagal, kelas itu dihapus dan tampilan 2D lama dipakai. */
+#world,#world-labels,#hud,#month-flash,#world-toast{display:none}
+html.w3d{--panel-w:min(470px,42vw);--glass:rgba(255,255,255,.86)}
+html.w3d body,html.w3d body.playing{background:#cfe6f2;background-image:none}
+html.w3d #world{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;outline:none}
+html.w3d .wrap,html.w3d .wrap:has(.game-layout){position:relative;z-index:2;max-width:none;min-height:0;margin:0;padding:0;background:transparent;pointer-events:none}
+html.w3d header.top,html.w3d body.playing header.top{position:fixed;z-index:6;top:12px;left:16px;right:16px;margin:0;padding:8px 12px;border-radius:14px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 20px rgba(20,35,58,.1);pointer-events:auto}
+
+/* panel utama */
+html.w3d #app{position:fixed;z-index:3;top:80px;right:16px;bottom:16px;width:var(--panel-w);overflow-y:auto;overscroll-behavior:contain;padding:18px;border-radius:20px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 50px rgba(20,35,58,.18);pointer-events:auto;scrollbar-width:thin;transition:opacity .3s}
+html.w3d[data-mode="setup"] #app{width:min(600px,48vw)}
+html.w3d .hero{padding:4px 0 14px}
+html.w3d .hero h1{font-size:clamp(28px,3vw,40px)}
+html.w3d .hero p{font-size:15px;margin-top:10px}
+html.w3d #app>.card{background:transparent;border:0;box-shadow:none;padding:0}
+html.w3d fieldset.lv:not([style]){grid-template-columns:1fr}
+html.w3d .lvo{background:rgba(255,255,255,.78)}
+
+/* tata letak permainan di dalam panel */
+html.w3d .game-layout{display:block;width:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.w3d .character-rail{position:static}
+html.w3d .character-card,html.w3d .character-rail[data-env] .character-card{display:none}
+html.w3d .game-main{padding:0}
+html.w3d .storyboard{display:block;min-height:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.w3d .storyboard-scene.without-art{min-height:0;margin-bottom:12px}
+html.w3d .storyboard-play{margin-top:0;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.w3d .storyboard-play>.alert,html.w3d .alert{background:rgba(255,255,255,.9)}
+html.w3d .game-main>.game-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:0;margin:0 0 14px}
+html.w3d .game-main>.game-menu .menu-item{min-width:0;padding:7px 8px;border-radius:10px;border:1.5px solid var(--line);background:rgba(255,255,255,.92);align-items:flex-start}
+html.w3d .game-main>.game-menu .menu-item b{font-size:13px}
+html.w3d .game-main>.game-menu .menu-item span{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.w3d .game-main>.game-menu .menu-item[aria-current="page"]{background:var(--ink);border-color:var(--ink)}
+html.w3d .game-main>.game-menu .menu-item.urg{border-color:var(--bad)}
+html.w3d .stage .card{background:rgba(255,255,255,.9)}
+html.w3d.w3d-busy #app{pointer-events:none;opacity:.55}
+
+/* HUD angka di kiri atas */
+html.w3d #hud{display:flex;flex-direction:column;align-items:flex-start;gap:8px;position:fixed;z-index:4;left:16px;top:80px;max-width:calc(100vw - var(--panel-w) - 64px);pointer-events:none}
+html.w3d #hud:empty{display:none}
+html.w3d #hud .hud-time{padding:6px 12px;border-radius:99px;background:var(--ink);color:#fff;font:800 14px "Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:.02em;box-shadow:0 6px 16px rgba(20,35,58,.2)}
+html.w3d #hud #dash{pointer-events:auto}
+html.w3d #hud .finance-strip{display:flex;flex-wrap:wrap;gap:6px;margin:0;overflow:visible}
+html.w3d #hud .finance-item{flex:0 0 auto;min-width:0;padding:6px 10px;border-radius:11px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(20,35,58,.12)}
+html.w3d #hud .finance-item span{font-size:11px;line-height:1.2}
+html.w3d #hud .finance-item b{font-size:13px}
+
+/* label benda di dunia 3D */
+html.w3d #world-labels{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;overflow:hidden}
+html.w3d #world-labels.off{display:none}
+.wl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;padding:4px 10px 5px;margin-top:-8px;border-radius:10px;border:1.5px solid rgba(20,35,58,.1);background:rgba(255,255,255,.94);color:var(--ink);font:inherit;line-height:1.2;cursor:pointer;white-space:nowrap;pointer-events:auto;box-shadow:0 4px 12px rgba(20,35,58,.16);transition:opacity .2s,background-color .2s;will-change:transform}
+.wl b{font-size:12px;font-weight:800}
+.wl span{font-size:11px;color:var(--muted)}
+.wl:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(255,255,255,.94)}
+.wl:hover{background:#fff8dc}
+.wl.on{background:var(--ink);color:#fff}.wl.on span{color:#cfd8e3}.wl.on:after{border-top-color:var(--ink)}
+.wl.hot{background:var(--acc)}.wl.hot span{color:var(--ink)}.wl.hot:after{border-top-color:var(--acc)}
+.wl.bad span{color:var(--bad);font-weight:700}
+.wl.urg{background:var(--bad);color:#fff;animation:wl-pulse 1.2s ease-in-out infinite}.wl.urg span{color:#fff}.wl.urg:after{border-top-color:var(--bad)}
+.wl.dim{opacity:.4}
+.wl.hide{display:none}
+.wl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@keyframes wl-pulse{50%{box-shadow:0 0 0 6px rgba(194,64,45,.25)}}
+
+/* pergantian bulan & notifikasi */
+html.w3d #month-flash{display:block;position:fixed;z-index:5;left:0;top:40%;width:calc(100vw - var(--panel-w) - 32px);text-align:center;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;color:#fff;font:800 clamp(30px,4.5vw,56px)/1.1 "Bricolage Grotesque","DM Sans",sans-serif;text-shadow:0 4px 24px rgba(10,20,40,.55)}
+html.w3d #month-flash.show{opacity:1;transform:none}
+html.w3d #month-flash small{display:block;margin-top:8px;font:600 17px "DM Sans",sans-serif;opacity:.95}
+html.w3d #world-toast{display:block;position:fixed;z-index:7;left:16px;bottom:16px;max-width:calc(100vw - var(--panel-w) - 64px);padding:10px 14px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none}
+html.w3d #world-toast.show{opacity:1;transform:none}
+
+/* layar sempit: dunia 3D di atas, panel menggulir di bawahnya */
+@media (max-width:820px){
+ html.w3d #world,html.w3d #world-labels{height:56vh}
+ html.w3d header.top,html.w3d body.playing header.top{top:8px;left:8px;right:8px;padding:6px 10px}
+ html.w3d #app,html.w3d[data-mode="setup"] #app{position:relative;top:auto;right:auto;bottom:auto;width:auto;margin:calc(56vh - 16px) 8px 12px;overflow:visible;padding:16px;border-radius:18px}
+ html.w3d #hud{flex-direction:row;align-items:stretch;gap:6px;left:8px;right:8px;top:58px;max-width:none;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+ html.w3d #hud #dash{flex:0 0 auto}
+ html.w3d #hud .finance-strip{flex-wrap:nowrap}
+ html.w3d #hud .finance-item{padding:4px 8px}
+ html.w3d #hud .finance-item span{font-size:10px}
+ html.w3d #hud .finance-item b{font-size:12px}
+ html.w3d #hud .hud-time{flex:0 0 auto;display:flex;align-items:center;font-size:12px;padding:4px 10px;border-radius:11px}
+ html.w3d #month-flash{width:100vw;top:18vh}
+ html.w3d #world-toast{max-width:none;right:8px;left:8px;bottom:auto;top:calc(56vh - 70px)}
+ .wl{padding:3px 8px 4px}.wl b{font-size:11px}.wl span{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){.wl.urg{animation:none}html.w3d #month-flash,html.w3d #world-toast{transition:none}}

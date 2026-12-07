@@ -57,7 +57,7 @@ html.w3d #world-labels.off{display:none}
 .wl.hot{background:var(--acc)}.wl.hot span{color:var(--ink)}.wl.hot:after{border-top-color:var(--acc)}
 .wl.bad span{color:var(--bad);font-weight:700}
 .wl.urg{background:var(--bad);color:#fff;animation:wl-pulse 1.2s ease-in-out infinite}.wl.urg span{color:#fff}.wl.urg:after{border-top-color:var(--bad)}
-.wl.dim{opacity:.4}
+.wl.dim{background:#eef1f4;box-shadow:none}.wl.dim b,.wl.dim span{color:#9aa4b1}.wl.dim:after{border-top-color:#eef1f4}
 .wl.hide{display:none}
 .wl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @keyframes wl-pulse{50%{box-shadow:0 0 0 6px rgba(194,64,45,.25)}}

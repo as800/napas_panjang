@@ -342,10 +342,10 @@ function drawLaptop(net, mo) {
   });
 }
 drawLaptop(0, '');
-interactive('sum', lapG, 'sum', 'Ringkasan', V(2.25, 2.55, -4.2));
+interactive('sum', lapG, 'sum', 'Ringkasan', V(2.15, 2.05, -4.1));
 
 /* Utang: tumpukan tagihan di lantai */
-const debtG = new T.Group(); add(room, debtG, 4.45, 0, -3.1);
+const debtG = new T.Group(); add(room, debtG, 4.5, 0, 0.1);
 add(debtG, box(1.0, 0.08, 0.8, '#7d8794'), 0, 0.04, 0);
 const billsG = new T.Group(); add(debtG, billsG, 0, 0.08, 0);
 const PAPER = ['#ffffff', '#f6f1e6', '#fbf7ee'];
@@ -368,10 +368,10 @@ function setBills(n, pinjol) {
     }
   }
 }
-interactive('debt', debtG, 'debt', 'Utang', V(4.45, 1.9, -3.1));
+interactive('debt', debtG, 'debt', 'Utang', V(4.5, 0.85, 0.1));
 
 /* Asuransi: payung (terbuka saat aktif) */
-const insG = new T.Group(); add(room, insG, 4.5, 0, 0.2);
+const insG = new T.Group(); add(room, insG, 4.6, 0, -3.0);
 add(insG, cyl(0.26, 0.22, 0.75, '#315d8a', 12), 0, 0.375, 0);
 add(insG, cyl(0.27, 0.27, 0.05, '#264a6e', 12), 0, 0.75, 0);
 const umb = new T.Group(); add(insG, umb, 0, 0.35, 0);
@@ -382,7 +382,7 @@ const canopy = new T.Mesh(new T.ConeGeometry(1.15, 0.55, 8, 1, true), canopyMat)
 canopy.castShadow = true; add(umb, canopy, 0, 2.45, 0);
 add(umb, ball(0.05, '#3a3f4a', null, 0), 0, 2.75, 0);
 let umbOpen = 0;
-interactive('ins', insG, 'ins', 'Asuransi', V(4.5, 3.45, 0.2));
+interactive('ins', insG, 'ins', 'Asuransi', V(4.6, 3.55, -3.0));
 
 /* Tawaran: pintu + amplop melayang */
 const offG = new T.Group(); add(room, offG, -5.15, 0, 2.7);
@@ -623,7 +623,7 @@ function spot(key) {
   if (k === 'cash' || k === 'kas') return V(-2.6, 1.9, 1.55);
   if (k === 'ef') return V(-1.5, 2.3, -4.55);
   if (k === 'su' || k === 'rd' || k === 'sh') return V(-4.4, 1.6, -2.0 + { su: -1.05, rd: 0, sh: 1.05 }[k]);
-  if (k === 'keluarga' || k === 'kartu' || k === 'pinjol' || k === 'pajak' || k === 'debt' || k === 'tax') return V(4.45, 0.9, -3.1);
+  if (k === 'keluarga' || k === 'kartu' || k === 'pinjol' || k === 'pajak' || k === 'debt' || k === 'tax') return V(4.5, 0.9, 0.1);
   if (k === 'need') return V(EVENT_POS.x, 0.9, EVENT_POS.z);
   if (k === 'door') return V(-4.6, 1.9, 2.7);
   return null;
@@ -706,6 +706,7 @@ function sync() {
     }
     setLabel('need', W.needT ? short(W.needRem) : '', W.needT ? 'urg' + (tab === 'need' ? ' on' : '') : 'hide');
     function cls(k) { return (tab === k ? 'on' : '') + (urgent ? ' dim' : ''); }
+    for (const k in OBJ) { const o = OBJ[k]; if (o.label) { o.lw = o.label.offsetWidth; o.lh = o.label.offsetHeight; } }
   }
   placeHud();
 }
@@ -1010,14 +1011,27 @@ function frame(now) {
   animateCharacter(t, dt);
   // label
   if (labelsEl && mode === 'play') {
+    const items = [];
     for (const k in OBJ) {
       const o = OBJ[k]; if (!o.label) continue;
       tmp.copy(o.anchor); if (k === 'need') tmp.y = 2.75 + Math.sin(t * 3) * 0.1 + 0.25;
       tmp.project(camera);
-      const x = (tmp.x * 0.5 + 0.5) * vw, y = (-tmp.y * 0.5 + 0.5) * vh;
-      o.label.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
-      o.label.style.visibility = tmp.z > 1 ? 'hidden' : '';
+      items.push({ o, x: (tmp.x * 0.5 + 0.5) * vw, y: (-tmp.y * 0.5 + 0.5) * vh, w: o.lw || 0, h: o.lh || 0, hide: tmp.z > 1 });
     }
+    // label yang bertumpuk digeser ke atas; label paling bawah di layar tetap di tempatnya
+    const placed = [];
+    items.filter(i => i.w && !i.hide).sort((a, b) => b.y - a.y).forEach(i => {
+      for (let n = 0; n < 8; n++) {
+        const hit = placed.find(p => Math.abs(p.x - i.x) < (p.w + i.w) / 2 + 2 && i.y > p.y - p.h - 10 && i.y - i.h - 10 < p.y);
+        if (!hit) break;
+        i.y = hit.y - hit.h - 12;
+      }
+      placed.push(i);
+    });
+    items.forEach(i => {
+      i.o.label.style.transform = 'translate(' + i.x.toFixed(1) + 'px,' + i.y.toFixed(1) + 'px) translate(-50%,-100%)';
+      i.o.label.style.visibility = i.hide ? 'hidden' : '';
+    });
   }
   renderer.render(scene, camera);
 }

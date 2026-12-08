@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="w3d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -188,13 +188,20 @@ body.playing header.top{position:relative;z-index:1;background:rgba(255,255,255,
 #character .character-card{min-height:0}
 @media (prefers-reduced-motion:reduce){.sbar i{transition:none}}
 </style>
+<link rel="stylesheet" href="css/world3d.css">
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="world-labels" aria-label="Benda di ruangan"></div>
 <div class="wrap">
 <header class="top"><div class="brand"><span>NP</span>Napas Panjang</div><div style="display:flex;gap:8px"><button class="btn hide" id="hb">Riwayat</button></div></header>
 <main id="app"></main>
 <dialog id="dlg" aria-label="Riwayat keuangan"></dialog>
 </div>
+<div id="hud"></div>
+<div id="month-flash" aria-hidden="true"></div>
+<div id="world-toast" role="status" aria-live="polite"></div>
+<script src="lib/three.bundle.min.js"></script>
 <script>
 const RATE={keluarga:0.01,kartu:0.025,pinjol:0.09};
 const rateOf=(k,m,since)=>k=='keluarga'?(since!=null&&m-since>=6?0.02:0.01):RATE[k];
@@ -959,5 +966,6 @@ function final(){
 }
 setup();
 </script>
+<script src="js/world3d.js"></script>
 </body>
 </html>

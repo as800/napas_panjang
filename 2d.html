@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id" class="w3d">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Napas Panjang 3D – Game Ketahanan Finansial</title>
+<title>Napas Panjang 2D – Game Ketahanan Finansial</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffffff;--ink:#14233a;--muted:#5a6878;--card:#ffffff;--line:#d7dde5;--acc:#f2b705;--acc-ink:#14233a;--good:#315d8a;--bad:#c2402d;--soft:#f1f3f6;
@@ -188,20 +188,13 @@ body.playing header.top{position:relative;z-index:1;background:rgba(255,255,255,
 #character .character-card{min-height:0}
 @media (prefers-reduced-motion:reduce){.sbar i{transition:none}}
 </style>
-<link rel="stylesheet" href="css/world3d.css">
 </head>
 <body>
-<canvas id="world" aria-hidden="true"></canvas>
-<div id="world-labels" aria-label="Benda di ruangan"></div>
 <div class="wrap">
 <header class="top"><div class="brand"><span>NP</span>Napas Panjang</div><div style="display:flex;gap:8px"><button class="btn hide" id="hb">Riwayat</button></div></header>
 <main id="app"></main>
 <dialog id="dlg" aria-label="Riwayat keuangan"></dialog>
 </div>
-<div id="hud"></div>
-<div id="month-flash" aria-hidden="true"></div>
-<div id="world-toast" role="status" aria-live="polite"></div>
-<script src="lib/three.bundle.min.js"></script>
 <script>
 const RATE={keluarga:0.01,kartu:0.025,pinjol:0.09};
 const rateOf=(k,m,since)=>k=='keluarga'?(since!=null&&m-since>=6?0.02:0.01):RATE[k];
@@ -966,6 +959,5 @@ function final(){
 }
 setup();
 </script>
-<script src="js/world3d.js"></script>
 </body>
 </html>

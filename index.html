@@ -129,9 +129,9 @@ summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 .character-rail[data-env="home"] .character-card:before{opacity:.48;background:linear-gradient(0deg,#7e9b76 0 12%,transparent 12%),linear-gradient(135deg,transparent 35%,#b67f5a 36% 54%,transparent 55%),linear-gradient(225deg,transparent 35%,#ca9469 36% 54%,transparent 55%);clip-path:polygon(0 44%,50% 0,100% 44%,100% 100%,0 100%)}
 .character-card:before{content:"";position:absolute;inset:38% 0 0;opacity:.78;background:linear-gradient(0deg,#648375 0 15%,transparent 15%),repeating-linear-gradient(90deg,transparent 0 10px,#728f88 10px 33px,transparent 33px 39px);clip-path:polygon(0 23%,12% 23%,12% 8%,27% 8%,27% 34%,39% 34%,39% 0,54% 0,54% 22%,67% 22%,67% 10%,80% 10%,80% 30%,100% 30%,100% 100%,0 100%)}
 .character-card[data-env="home"]:before{opacity:.48;background:linear-gradient(0deg,#7e9b76 0 12%,transparent 12%),linear-gradient(135deg,transparent 35%,#b67f5a 36% 54%,transparent 55%),linear-gradient(225deg,transparent 35%,#ca9469 36% 54%,transparent 55%);clip-path:polygon(0 44%,50% 0,100% 44%,100% 100%,0 100%)}
-.character-card{background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(20,35,58,.18)),var(--scene-bg);background-size:cover;background-position:center}
+.character-card{background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(20,35,58,.18)),var(--scene-bg,none);background-size:cover;background-position:center}
 .character-card:before{display:none}
-.character-rail[data-env] .character-card{background-color:#e6eaf0;background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(20,35,58,.18)),var(--scene-bg);background-size:cover;background-position:center}
+.character-rail[data-env] .character-card{background-color:#e6eaf0;background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(20,35,58,.18)),var(--scene-bg,none);background-size:cover;background-position:center}
 .character-rail[data-env] .character-card:before{display:none}
 .character-card .scene-figure{position:relative;z-index:1;width:100%;height:min(54vh,390px);min-height:250px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 9px 5px #24423a25);animation:character-breathe 3.4s ease-in-out infinite;transform-origin:50% 88%}
 @keyframes character-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -182,7 +182,7 @@ summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 @media(max-width:850px){.character-rail .game-menu{gap:5px}.menu-item{padding:7px 8px;font-size:13px}.storyboard{padding:16px}.storyboard-scene{grid-template-columns:minmax(0,1fr) 160px;gap:12px;min-height:150px}.storyboard-art{height:160px}}
 @media(max-width:620px){.wrap:has(.game-layout){padding:8px}.game-layout{grid-template-columns:1fr;gap:10px;padding:9px;min-height:calc(100vh - 85px);border-radius:16px}.character-rail{position:relative;top:auto}.character-card,.character-rail[data-env] .character-card{display:block;min-height:0;padding:7px 10px}.character-card>.scene-card{display:grid;grid-template-columns:105px 1fr;gap:8px;align-items:center}.character-card .scene-figure{height:140px;min-height:130px}.character-card .scene-copy{margin:0;padding:8px}.character-card .scene-copy h2{font-size:16px}.character-rail .game-menu{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:7px}.menu-item{font-size:12px}.game-main{padding:0}.game-menu{margin-bottom:5px}.finance-strip{margin-bottom:8px}.storyboard{padding:12px}.storyboard-scene{grid-template-columns:minmax(0,1fr) 100px;gap:8px;min-height:0}.storyboard-art{height:100px}.storyboard-play{margin-top:8px;padding:12px}}
 @media(max-width:620px){.alert.has-art{grid-template-columns:minmax(0,1fr) 76px;gap:8px;padding:12px}.alert-art{width:76px;height:76px}.alert-art svg{width:68px;height:68px}.alert .amt{font-size:24px}}
-body.playing{background-color:#e8edf2;background-image:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.58)),var(--scene-bg);background-size:cover;background-position:center;background-attachment:fixed}
+body.playing{background-color:#e8edf2;background-image:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.58)),var(--scene-bg,none);background-size:cover;background-position:center;background-attachment:fixed}
 body.playing .wrap{background:transparent}
 body.playing header.top{position:relative;z-index:1;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.78);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:8px 12px}
 #character .character-card{min-height:0}
@@ -206,39 +206,39 @@ body.playing header.top{position:relative;z-index:1;background:rgba(255,255,255,
 const RATE={keluarga:0.01,kartu:0.025,pinjol:0.09};
 const rateOf=(k,m,since)=>k=='keluarga'?(since!=null&&m-since>=6?0.02:0.01):RATE[k];
 const capFor=(o,k)=>k=='keluarga'?Math.max(0,C.gaji-o.debt.keluarga):k=='kartu'?Math.max(0,Math.max(C.gaji,o.ef)-o.debt.kartu):Math.max(0,(C.gaji*10-o.debt.pinjol)/1.1);
-const DDESC={keluarga:'Tanda terima kasih 1% per bulan, naik jadi 2% jika belum lunas setelah 6 bulan',kartu:'Bunga 2,5% per bulan, plafon mengikuti dana darurat (minimal 1× gaji)',pinjol:'Bunga 9% per bulan + admin 10%, plafon besar (10× gaji)'};
-const INV={su:{n:'Surat Utang',mu:0.005,sd:0.004,lo:-0.01,hi:0.02,fee:0.01,d:'Risiko rendah · sekitar 6% per tahun, stabil'},rd:{n:'Reksa Dana',mu:0.008,sd:0.04,lo:-0.12,hi:0.12,fee:0.02,d:'Risiko menengah · sekitar 10% per tahun, cukup naik turun'},sh:{n:'Saham',mu:0.012,sd:0.08,lo:-0.25,hi:0.30,fee:0.03,d:'Risiko tinggi · potensi 14% per tahun, bisa jatuh tajam'}};
+const DDESC={keluarga:'1%/bulan, 2% setelah 6 bulan',kartu:'Bunga 2,5%/bulan',pinjol:'Bunga 9%/bulan + admin 10%'};
+const INV={su:{n:'Surat Utang',mu:0.005,sd:0.004,lo:-0.01,hi:0.02,fee:0.01,d:'Risiko rendah · ±6%/tahun'},rd:{n:'Reksa Dana',mu:0.008,sd:0.04,lo:-0.12,hi:0.12,fee:0.02,d:'Risiko sedang · ±10%/tahun'},sh:{n:'Saham',mu:0.012,sd:0.08,lo:-0.25,hi:0.30,fee:0.03,d:'Risiko tinggi · ±14%/tahun'}};
 const NAMA={keluarga:'Pinjam keluarga/teman',kartu:'Kartu kredit / paylater',pinjol:'Pinjol',pajak:'Utang pajak'};
 const LEVELS={
- mudah:{n:'Mudah',d:'Ada panduan langkah demi langkah. Pengeluaran dan biaya tak terduga paling ringan.',gaji:9000000,side:1500000,exp:5500000,kas:6000000,ef:6000000,sudden:1500000,prob:25,edu:0.4,eduM:0.30,off:0.18,vm:0.8},
- normal:{n:'Normal',d:'Saran singkat tiap bulan. Pengeluaran dan biaya tak terduga menengah.',gaji:9000000,side:1500000,exp:7000000,kas:4000000,ef:3000000,sudden:2000000,prob:33,edu:0.6,eduM:0.45,off:0.22,vm:1},
- sulit:{n:'Sulit',d:'Tanpa panduan. Pengeluaran besar, biaya tak terduga sering, pasar bergejolak.',gaji:9000000,side:1500000,exp:8500000,kas:2000000,ef:1000000,sudden:2500000,prob:40,edu:0.8,eduM:0.55,off:0.25,vm:1.25}};
+ mudah:{n:'Mudah',d:'Ada panduan, beban ringan.',gaji:9000000,side:1500000,exp:5500000,kas:6000000,ef:6000000,sudden:1500000,prob:25,edu:0.4,eduM:0.30,off:0.18,vm:0.8},
+ normal:{n:'Normal',d:'Ada saran, beban sedang.',gaji:9000000,side:1500000,exp:7000000,kas:4000000,ef:3000000,sudden:2000000,prob:33,edu:0.6,eduM:0.45,off:0.22,vm:1},
+ sulit:{n:'Sulit',d:'Tanpa panduan, beban berat.',gaji:9000000,side:1500000,exp:8500000,kas:2000000,ef:1000000,sudden:2500000,prob:40,edu:0.8,eduM:0.55,off:0.25,vm:1.25}};
 let LVSEL='normal',DURSEL=3,GAME_MODE='premium',GAME_ACTIVE=false;
 const LVST={mudah:0,normal:4,sulit:10},HI=[1,4],NI=[0,2,3,5,6,7,8];
 let PER;
 /* hr = peluang kejadian mendadak berupa masalah kesehatan, med = pengali biayanya, base = tekanan dasar (stres) */
 const PERSONAS=[
  {nama:'Bayu',umur:38,fam:'Menikah, 2 anak usia sekolah',sehat:'Diabetes tipe 2, perlu kontrol dan obat rutin',hr:0.7,med:1.3,base:8,
-  cerita:'Kamu Bayu, 38 tahun, pria menikah dengan 2 anak yang masih sekolah. Setahun terakhir dokter mendiagnosis diabetes tipe 2. Kontrol rutin dan obat sudah jadi bagian hidupmu, dan dokter mengingatkan kondisinya bisa memburuk sewaktu-waktu. Keluargamu bergantung pada penghasilanmu.',
-  saran:'Kondisi kesehatanmu rentan, jadi biaya medis besar bisa datang kapan saja. Asuransi patut dipertimbangkan serius.'},
+  cerita:'Ayah dua anak sekolah dengan diabetes. Keluarga bergantung pada gajinya.',
+  saran:'Risiko medis tinggi, asuransi sangat disarankan.'},
  {nama:'Rina',umur:34,fam:'Menikah, 1 anak balita',sehat:'Asma ringan, kadang kambuh saat cuaca berubah',hr:0.4,med:1.1,base:5,
-  cerita:'Kamu Rina, 34 tahun, menikah dan punya satu anak balita. Asma ringanmu sesekali kambuh saat cuaca berubah, dan anakmu sedang masa rawan sakit. Sejauh ini semuanya masih terkendali, tapi kamu tahu satu kali rawat bisa cukup mahal.',
-  saran:'Risiko kesehatanmu sedang. Kejadian medis mungkin muncul beberapa kali, dan kamu perlu menimbang apakah premi bulanan sepadan.'},
+  cerita:'Ibu satu balita dengan asma ringan. Sekali dirawat bisa mahal.',
+  saran:'Risiko medis sedang, timbang premi dan risikonya.'},
  {nama:'Andi',umur:42,fam:'Menikah, 2 anak',sehat:'Tampak sehat, tapi sering lembur dan jarang cek kesehatan',hr:0.35,med:1.15,base:6,
-  cerita:'Kamu Andi, 42 tahun, pria menikah dengan 2 anak. Kamu merasa sehat, tapi sering lembur, kurang tidur, dan sudah bertahun-tahun tidak cek kesehatan. Istrimu tidak bekerja, jadi kalau kamu tumbang, pemasukan keluarga ikut terganggu.',
-  saran:'Risikonya tidak terlihat, tapi nyata. Usia dan gaya hidupmu bisa memunculkan masalah kesehatan mendadak.'},
+  cerita:'Ayah dua anak yang sering lembur. Satu-satunya pencari nafkah.',
+  saran:'Risiko medis tersembunyi karena usia dan lembur.'},
  {nama:'Sari',umur:27,fam:'Lajang, belum ada tanggungan',sehat:'Sehat, rutin berolahraga',hr:0.1,med:1,base:0,
-  cerita:'Kamu Sari, 27 tahun, lajang dan sehat. Kamu rutin berolahraga, jarang sakit, dan belum punya tanggungan selain sesekali membantu orang tua di kampung.',
-  saran:'Kondisimu sehat dan risiko medisnya rendah. Asuransi tetap melindungi dari kejadian langka, tapi premi bulanan bisa terasa sia-sia kalau tidak pernah terpakai.'},
+  cerita:'Lajang, sehat, sesekali membantu orang tua di kampung.',
+  saran:'Risiko medis rendah, premi bisa jadi tak terpakai.'},
  {nama:'Tio',umur:32,pekerjaan:'Pekerja lepas berbasis proyek',fam:'Lajang, membantu orang tua',sehat:'Sehat, jarang sakit',hr:0.15,med:1,base:3,income:[0.55,1.45],
-  cerita:'Kamu Tio, 32 tahun, pekerja lepas di bidang kreatif. Pemasukanmu berubah-ubah mengikuti proyek, tetapi kamu tetap membantu orang tua setiap bulan.',
-  saran:'Penghasilanmu bisa berubah dari sekitar 55% sampai 145% dari jumlah normal setiap bulan. Risiko medis rendah, jadi fokuslah menjaga kas untuk bulan sepi.'},
+  cerita:'Pekerja lepas kreatif. Pemasukan naik turun, tetap membantu orang tua.',
+  saran:'Pemasukan 55–145% dari normal. Siapkan kas untuk bulan sepi.'},
  {nama:'Maya',umur:39,pekerjaan:'Usaha katering rumahan',fam:'Menikah, 1 anak, membantu ibu',sehat:'Sehat, tetapi mudah kelelahan',hr:0.2,med:1.05,base:7,income:[0.4,1.6],
-  cerita:'Kamu Maya, 39 tahun, mengelola katering rumahan sambil mengurus anak dan membantu ibumu. Pesanan tidak selalu ramai, sehingga pemasukan keluarga cukup bergejolak.',
-  saran:'Penghasilanmu bisa berubah dari sekitar 40% sampai 160% dari jumlah normal setiap bulan. Tanggungan keluarga membuat bulan sepi terasa lebih menekan.'},
+  cerita:'Pemilik katering rumahan. Pesanan tak menentu, membantu anak dan ibu.',
+  saran:'Pemasukan 40–160% dari normal. Bulan sepi terasa berat.'},
  {nama:'Sinta',umur:42,pekerjaan:'Warung kecil bersama keluarga',fam:'Menikah, 2 anak usia sekolah',sehat:'Sehat, mengelola warung kecil',hr:0.2,med:1.05,base:7,income:[0.65,1.35],bizRisk:0.1,
-  cerita:'Kamu Sinta, 42 tahun, menjalankan warung kecil bersama keluarga. Pendapatan usaha naik turun, dan kerusakan stok atau pembayaran pelanggan yang macet kadang membuat usaha merugi.',
-  saran:'Penghasilan usaha berubah dari bulan ke bulan. Setiap bulan ada peluang 10% mengalami kerugian usaha sebesar setengah sampai satu kali pengeluaran bulanan.'}
+  cerita:'Pemilik warung keluarga. Omzet naik turun, kadang rugi.',
+  saran:'Peluang rugi usaha 10% setiap bulan.'}
 ];
 const fpc=v=>(v>=0?'+':'−')+(Math.abs(v)*100).toFixed(1).replace('.',',')+'%';
 const stLv=v=>v<30?['Tenang','var(--good)']:v<55?['Waspada','var(--acc)']:v<75?['Tertekan','#e07b1f']:['Sangat tertekan','var(--bad)'];
@@ -274,12 +274,12 @@ function setup(){
  document.body.classList.remove('playing');document.body.style.removeProperty('--scene-bg');
  $('hb').classList.add('hide');
  app.innerHTML=`<section class="hero"><h1>Bertahan sampai gajian, lalu sampai bertahun-tahun.</h1>
- <p>Hadapi 1 sampai 3 tahun keuangan: gaji masuk, tagihan jalan, biaya mendadak dan biaya pendidikan datang, dan sesekali ada tawaran yang mengubah pengeluaran rutinmu. Di akhir tiap tahun, aset bersihmu dinilai. Jaga juga tingkat stresmu, karena keuangan yang rapuh membuat hidup terasa berat.</p></section>
- <div class="card"><h2>Pilih tingkatan</h2><p class="muted sm">Kondisi awalmu sudah ditentukan. Makin tinggi tingkatannya, makin besar pengeluaran rutin dan makin sering biaya mendadak serta biaya pendidikan.</p>
+ <p>Atur gaji, tagihan, dan biaya mendadak selama 1–3 tahun. Buat asetmu tumbuh dan stresmu tetap rendah.</p></section>
+ <div class="card"><h2>Pilih tingkatan</h2>
  <fieldset class="lv">${Object.entries(LEVELS).map(([k,l])=>`<label class="lvo"><input type="radio" name="lv" value="${k}" ${k==LVSEL?'checked':''}><b>${l.n}</b><span class="sm muted">${l.d}</span>
- <ul class="ledger sm"><li><span>Penghasilan (pokok + side job)</span><span>${fmt(l.gaji+l.side)}</span></li><li><span>Pengeluaran rutin</span><span>${fmt(l.exp)}</span></li><li><span>Kas awal</span><span>${fmt(l.kas)}</span></li><li><span>Dana darurat awal</span><span>${fmt(l.ef)}</span></li><li><span>Peluang biaya mendadak per bulan</span><span>${l.prob}%</span></li><li><span>Peluang biaya pendidikan per semester</span><span>${Math.round(l.edu*100)}%</span></li></ul></label>`).join('')}</fieldset>
+ <ul class="ledger sm"><li><span>Penghasilan</span><span>${fmt(l.gaji+l.side)}</span></li><li><span>Pengeluaran rutin</span><span>${fmt(l.exp)}</span></li><li><span>Kas awal</span><span>${fmt(l.kas)}</span></li><li><span>Dana darurat</span><span>${fmt(l.ef)}</span></li><li><span>Biaya mendadak</span><span>${l.prob}%/bulan</span></li></ul></label>`).join('')}</fieldset>
  <fieldset class="lv" style="grid-template-columns:repeat(3,1fr)"><legend>Durasi permainan</legend>${[1,2,3].map(y=>`<label class="lvo"><input type="radio" name="dur" value="${y}" ${y==DURSEL?'checked':''}><b>${y} tahun</b><span class="sm muted">${y*12} bulan</span></label>`).join('')}</fieldset>
- ${GAME_MODE=='premium'?`<fieldset class="lv" style="grid-template-columns:repeat(2,1fr)"><legend>Pekerjaan</legend><label class="lvo"><input type="radio" name="emp" value="pegawai" checked><b>Pegawai</b><span class="sm muted">Penghasilan lebih stabil.</span></label><label class="lvo"><input type="radio" name="emp" value="wirausaha"><b>Wirausaha</b><span class="sm muted">Penghasilan usaha berubah tiap bulan dan ada risiko kerugian usaha.</span></label></fieldset>`:''}
+ ${GAME_MODE=='premium'?`<fieldset class="lv" style="grid-template-columns:repeat(2,1fr)"><legend>Pekerjaan</legend><label class="lvo"><input type="radio" name="emp" value="pegawai" checked><b>Pegawai</b><span class="sm muted">Penghasilan lebih stabil.</span></label><label class="lvo"><input type="radio" name="emp" value="wirausaha"><b>Wirausaha</b><span class="sm muted">Penghasilan naik turun, bisa rugi.</span></label></fieldset>`:''}
  <div class="row"><button class="btn pri" id="go">Mulai bermain</button></div></div>`;
  app.querySelectorAll('input[name=lv]').forEach(r=>r.onchange=()=>LVSEL=r.value);
  app.querySelectorAll('input[name=dur]').forEach(r=>r.onchange=()=>DURSEL=+r.value);
@@ -293,28 +293,22 @@ function scenePanel(){
  const [label]=sceneKind(),p=PER||{nama:'Tokoh utama',umur:'',fam:'Perjalanan keuanganmu'};
  let title=`Menjalani bulan demi bulan`,copy=`${p.nama} mengatur pemasukan, kebutuhan keluarga, dan rencana masa depan. Setiap keputusan kecil ikut membentuk kondisi keuangannya.`;
  if(S.offer){title=S.offer.t;copy=S.offer.desc}else if(need){title=need.title;copy=need.desc}else if(S.cur&&S.cur.ev){title=S.cur.ev[0];copy='Pengeluaran tak terduga datang bulan ini. Tentukan sumber dana yang paling aman untuk menutupnya.'}else if(S.cur&&S.cur.edu){title=S.cur.edu[0];copy='Kebutuhan pendidikan keluarga muncul. Atur pembayarannya tanpa mengganggu kebutuhan pokok.'}else if(S.tab==='kas')copy='Pastikan tabungan siap pakai cukup untuk kebutuhan bulan ini dan bulan berikutnya.';else if(S.tab==='ef')copy='Dana darurat memberi ruang bernapas saat pemasukan terganggu atau biaya mendadak datang.';else if(S.tab==='ins')copy='Perlindungan kesehatan membantu keluarga menghadapi risiko biaya medis.';else if(S.tab==='off')copy='Timbang dampak tawaran ini pada kas, pengeluaran rutin, dan ketenangan keluarga.';
- return `<section class="scene-card" aria-label="Tokoh ${p.nama}"><img class="scene-figure" src="asset/ava/${p.nama.toLowerCase()}.png" alt="Ilustrasi ${p.nama}"/><div class="scene-copy"><div class="eyebrow">Tahun ${Math.floor(S.m/12)+1} · Bulan ${S.m%12+1}</div><h2>${title}</h2><p>${copy}</p><span class="scene-context">${sceneIcon(sceneKind()[1])}${label}</span></div></section>`
+ return `<section class="scene-card" aria-label="Tokoh ${p.nama}"><div class="scene-copy"><div class="eyebrow">Tahun ${Math.floor(S.m/12)+1} · Bulan ${S.m%12+1}</div><h2>${title}</h2><p>${copy}</p><span class="scene-context">${sceneIcon(sceneKind()[1])}${label}</span></div></section>`
 }
 function storyboardHTML(){
- const name=PER.nama;
- let title=`Bulan ${S.m%12+1}: keputusan keuangan ${name}`,copy=`Amati keadaan ${name} bulan ini, lalu pilih menu di bawah keterangan tokoh untuk melihat kebutuhan dan keputusan yang tersedia.`;
- if(S.offer){title=S.offer.t;copy=S.offer.desc}else if(need){title=need.title;copy=need.desc}else if(S.cur&&S.cur.ev){title=S.cur.ev[0];copy='Pengeluaran mendadak datang bulan ini. Tentukan cara membayar dan dampaknya pada keuanganmu.'}else if(S.cur&&S.cur.edu){title=S.cur.edu[0];copy='Kebutuhan pendidikan keluarga muncul bulan ini. Pilih cara membayarnya.'}else if(S.tab==='off'&&!S.offer){title='Belum ada tawaran bulan ini';copy='Tawaran muncul sesekali. Sementara itu, lanjutkan mengelola keuangan dan melihat ringkasan bulan ini.'}
- const context=[title,copy,S.offer&&S.offer.t,need&&need.title,S.cur&&S.cur.ev&&S.cur.ev[0]].filter(Boolean).join(' ').toLowerCase();
- const image=/dokter|sakit|gigi|medis|berobat|kesehatan/.test(context)?'doctor.png':/mobil|motor|kendaraan|mogok|servis|transportasi/.test(context)?'mobil.png':/orang tua|ibu|ayah/.test(context)?'orang_tua.png':/pendidikan|sekolah|daftar ulang|semester|ujian|sertifikasi|kursus/.test(context)?'sekolah.png':/rumah|pipa air|kulkas|\bac\b|bocor/.test(context)?'rumah.png':'';
- const art=need&&image?`<img src="asset/etc/${image}" alt="Ilustrasi ${image.replace('.png','').replace('_',' ')}">`:'';
  const on=!!need&&need.rem>=1;
- return `<section class="storyboard-play" aria-live="polite" role="tabpanel">${S.msg&&S.tab!='need'?`<div class="msg" role="status">${S.msg}</div>`:''}${tabHTML(need?art:'')}<div class="foot"><p class="sm muted">${on?'Selesaikan kebutuhan mendadak dulu sebelum lanjut.':S.offer?'Ada tawaran yang menunggu keputusanmu. Jika tidak dipilih, tawaran hangus saat bulan berakhir.':'Sudah selesai mengatur bulan ini?'}</p><button class="btn pri" id="nx" ${on?'disabled':''}>Akhiri bulan ini</button></div></section>`
+ return `<section class="storyboard-play" aria-live="polite" role="tabpanel">${S.msg&&S.tab!='need'?`<div class="msg" role="status">${S.msg}</div>`:''}${tabHTML()}<div class="foot"><p class="sm muted">${on?'Tutup biaya mendesak dulu.':S.offer?'Tawaran hangus di akhir bulan.':'Sudah selesai?'}</p><button class="btn pri" id="nx" ${on?'disabled':''}>Akhiri bulan ini</button></div></section>`
 }function dash(){
  $('dash').innerHTML=`<div class="finance-strip"><div class="finance-item"><span>Aset bersih</span><b>${fmt(nw())}</b></div><div class="finance-item"><span>Kas</span><b>${fmt(S.cash)}</b></div><div class="finance-item"><span>Dana darurat</span><b>${(S.ef/expNow()).toFixed(1)} bulan</b></div><div class="finance-item"><span>Pengeluaran rutin</span><b>${fmt(expNow())}</b></div><div class="finance-item"><span>Utang</span><b>${fmt(debtTotal())}</b></div><div class="finance-item"><span>Stres</span><b>${Math.round(S.stress)}/100</b></div></div>`;
 }
 function intro(){
  $('hb').classList.add('hide');document.body.classList.add('playing');
- const p=PER,pr=Math.round(C.exp*0.03),isBiz=(GAME_MODE=='premium'&&C.emp=='wirausaha')||/warung|katering/i.test(PER.pekerjaan||''),bgFile=isBiz?'W%20Warung.png':(['Tio','Sinta'].includes(PER.nama)?'P%202.png':'P%201.png');
- document.body.style.setProperty('--scene-bg','url("asset/bg/'+bgFile+'")');
- app.innerHTML=`<div class="game-layout"><aside class="character-rail" id="character" aria-label="Tokoh"><div class="character-card">${scenePanel()}</div></aside><main class="game-main"><section class="storyboard" aria-label="Pengenalan tokoh"><div class="storyboard-scene without-art"><div class="storyboard-copy"><div class="eyebrow">Sebelum permainan · ${LEVELS[C.lv].n} · ${C.thn} tahun</div><h2>Kenali ${p.nama}</h2><p>${p.cerita}</p></div></div><div class="storyboard-play"><h2>Profil keuangan</h2><ul class="ledger"><li><span>Usia</span><span>${p.umur} tahun</span></li><li><span>Pekerjaan</span><span>${p.pekerjaan||(GAME_MODE=='premium'&&C.emp=='wirausaha'?'Wirausaha':'Pegawai')}</span></li><li><span>Keluarga</span><span>${p.fam}</span></li><li><span>Kondisi kesehatan</span><span>${p.sehat}</span></li><li><span>Penghasilan pokok + side job</span><span>${fmt(C.gaji+C.side)}</span></li><li><span>Pengeluaran rutin</span><span>${fmt(C.exp)}</span></li><li><span>Kas awal</span><span>${fmt(C.kas)}</span></li><li><span>Dana darurat awal</span><span>${fmt(C.ef)}</span></li></ul><div class="msg" style="margin-top:14px"><b>Pertanyaan pertama: apakah ${p.nama} akan memakai asuransi kesehatan?</b><br>Premi ${fmt(pr)} per bulan; asuransi menanggung 80% biaya kejadian medis. ${p.saran}</div><div class="row"><button class="btn pri" id="insy">Daftar asuransi dan mulai</button><button class="btn" id="insn">Mulai tanpa asuransi</button></div><p class="sm muted" style="margin-top:10px">Asuransi dapat diaktifkan atau dihentikan nanti melalui menu permainan.</p></div></section></main></div>`;
- $('character').dataset.env=isBiz?'home':'city';$('character').style.setProperty('--scene-bg','url("asset/bg/'+bgFile+'")');$('character').querySelector('.scene-copy').innerHTML='<div class="eyebrow">Tokoh utama</div><h2>'+p.nama+', '+p.umur+' tahun</h2><p>'+(p.pekerjaan||(GAME_MODE=='premium'&&C.emp=='wirausaha'?'Wirausaha':'Pegawai'))+' · '+p.fam+'</p>';
+ const p=PER,pr=Math.round(C.exp*0.03),isBiz=(GAME_MODE=='premium'&&C.emp=='wirausaha')||/warung|katering/i.test(PER.pekerjaan||'');
+ 
+ app.innerHTML=`<div class="game-layout"><aside class="character-rail" id="character" aria-label="Tokoh"><div class="character-card">${scenePanel()}</div></aside><main class="game-main"><section class="storyboard" aria-label="Pengenalan tokoh"><div class="storyboard-scene without-art"><div class="storyboard-copy"><div class="eyebrow">${LEVELS[C.lv].n} · ${C.thn} tahun</div><h2>${p.nama}, ${p.umur} tahun</h2><p>${p.cerita}</p></div></div><div class="storyboard-play"><ul class="ledger"><li><span>Pekerjaan</span><span>${p.pekerjaan||(GAME_MODE=='premium'&&C.emp=='wirausaha'?'Wirausaha':'Pegawai')}</span></li><li><span>Keluarga</span><span>${p.fam}</span></li><li><span>Kesehatan</span><span>${p.sehat}</span></li><li><span>Penghasilan</span><span>${fmt(C.gaji+C.side)}</span></li><li><span>Pengeluaran rutin</span><span>${fmt(C.exp)}</span></li><li><span>Kas awal</span><span>${fmt(C.kas)}</span></li><li><span>Dana darurat</span><span>${fmt(C.ef)}</span></li></ul><div class="msg" style="margin-top:14px"><b>Pakai asuransi kesehatan?</b><br>Premi ${fmt(pr)}/bulan, menanggung 80% biaya medis. ${p.saran}</div><div class="row"><button class="btn pri" id="insy">Mulai dengan asuransi</button><button class="btn" id="insn">Mulai tanpa asuransi</button></div><p class="sm muted" style="margin-top:10px">Bisa diubah nanti.</p></div></section></main></div>`;
+ $('character').dataset.env=isBiz?'home':'city';$('character').querySelector('.scene-copy').innerHTML='<div class="eyebrow">Tokoh utama</div><h2>'+p.nama+', '+p.umur+' tahun</h2><p>'+(p.pekerjaan||(GAME_MODE=='premium'&&C.emp=='wirausaha'?'Wirausaha':'Pegawai'))+' · '+p.fam+'</p>';
  window.scrollTo(0,0);
- const begin=ins=>{S.ins=ins;S.insStart=ins;S.insUntil=ins?3:0;S.vehicleIns='';S.cur=null;setModeLock(true);app.innerHTML='<div class="game-layout"><aside class="character-rail" id="character" aria-label="Tokoh"><div class="character-card">'+scenePanel()+'</div><div id="dash"></div></aside><main class="game-main"><nav class="game-menu" id="game-menu" aria-label="Menu permainan"></nav><div id="storyboard"></div><div class="stage" id="stage"></div></main></div>';$('character').dataset.env=isBiz?'home':'city';const selectedBg=isBiz?'W%20Warung.png':(['Tio','Sinta'].includes(PER.nama)?'P%202.png':'P%201.png');document.body.classList.add('playing');document.body.style.setProperty('--scene-bg','url("asset/bg/'+selectedBg+'")');$('character').closest('.game-layout').style.setProperty('--scene-bg','url("asset/bg/'+selectedBg+'")');$('character').querySelector('.scene-copy').innerHTML='<div class="eyebrow">Tokoh utama</div><h2>'+PER.nama+', '+PER.umur+' tahun</h2><p>'+(PER.pekerjaan||(GAME_MODE=='premium'&&C.emp=='wirausaha'?'Wirausaha':'Pegawai'))+' · '+PER.fam+'</p>'; $('hb').classList.remove('hide');monthStart()};
+ const begin=ins=>{S.ins=ins;S.insStart=ins;S.insUntil=ins?3:0;S.vehicleIns='';S.cur=null;setModeLock(true);app.innerHTML='<div class="game-layout"><aside class="character-rail" id="character" aria-label="Tokoh"><div class="character-card">'+scenePanel()+'</div><div id="dash"></div></aside><main class="game-main"><nav class="game-menu" id="game-menu" aria-label="Menu permainan"></nav><div id="storyboard"></div><div class="stage" id="stage"></div></main></div>';$('character').dataset.env=isBiz?'home':'city';document.body.classList.add('playing');$('character').querySelector('.scene-copy').innerHTML='<div class="eyebrow">Tokoh utama</div><h2>'+PER.nama+', '+PER.umur+' tahun</h2><p>'+(PER.pekerjaan||(GAME_MODE=='premium'&&C.emp=='wirausaha'?'Wirausaha':'Pegawai'))+' · '+PER.fam+'</p>'; $('hb').classList.remove('hide');monthStart()};
  $('insy').onclick=()=>begin(true);$('insn').onclick=()=>begin(false);
 }/* ---------- STRES ---------- */
 function bump(v,why){S.stress=clamp(S.stress+v,0,100);if(S.cur)S.cur.stU.push(why+' (+'+v+')');if($('dash'))dash()}
@@ -338,7 +332,7 @@ function updateStress(){
 }
 function stressLine(){
  const v=Math.round(S.stress),u=S.cur.stU,d=S.cur.stD;
- return `<p class="sm" style="margin-top:10px">Tingkat stres: <b>${stLv(v)[0]}</b> (${v} dari 100).${u.length?' Menaikkan: '+u.join(', ')+'.':''}${d.length?' Menurunkan: '+d.join(', ')+'.':''}</p>`;
+ return `<p class="sm" style="margin-top:10px">Stres: <b>${stLv(v)[0]}</b> (${v}/100)${u.length?' · naik: '+u.join(', '):''}${d.length?' · turun: '+d.join(', '):''}</p>`;
 }
 /* ---------- HISTORI INVESTASI ---------- */
 function spark(h,up){
@@ -349,8 +343,7 @@ function spark(h,up){
 function invHist(){
  const rows=Object.keys(INV).map(k=>{const r=S.ret[k],g=S.cur.gk[k],h=S.px[k].slice(-13),tr=h[h.length-1]/h[0]-1,has=S.iv[k]>0.5||Math.abs(g)>0.5;
   return `<tr><td>${INV[k].n}</td><td><b class="${r>=0?'pos':'neg'}">${r>=0?'▲':'▼'} ${fpc(r)}</b></td><td class="${g>=0?'pos':'neg'}">${has?(g>=0?'+':'')+fmt(g):'-'}</td><td>${spark(h,tr>=0)} <span class="sm muted">${fpc(tr)}</span></td></tr>`}).join('');
- return `<h3 style="margin-top:14px">Pergerakan 1 bulan terakhir</h3><div class="scroll"><table><tr><th>Instrumen</th><th>Bulan lalu</th><th>Dampak ke danamu</th><th>Tren (maks. 12 bulan)</th></tr>${rows}</table></div>
- <p class="sm muted" style="margin:6px 0 12px">Ini perubahan yang sudah terjadi di awal bulan ini. Naik bulan lalu tidak menjamin naik bulan depan.</p>`;
+ return `<h3 style="margin-top:14px">Bulan lalu</h3><div class="scroll"><table><tr><th>Instrumen</th><th>Bulan lalu</th><th>Untung/rugi</th><th>Tren</th></tr>${rows}</table></div>`;
 }
 
 /* ---------- BULAN BERJALAN ---------- */
@@ -372,16 +365,16 @@ function monthStart(){
  if(intr)S.ledger.push(['Bunga dan tanda terima kasih utang',-intr]);
  for(const k in INV)if(S.iv[k]>0.5||Math.abs(gains[k])>0.5)S.ledger.push(['Hasil '+INV[k].n,gains[k]]);
  S.tab='sum';S.msg='';need=null;S.offer=null;dash();
- if(S.cash<0){const d=-S.cash;S.cash=0;S.cur.deficit=d;bump(8,'defisit bulan ini');openNeed('Defisit bulan ini','Pengeluaran lebih besar dari uang yang ada. Tutup kekurangannya dari mana?',d,false,eduEvent)}
+ if(S.cash<0){const d=-S.cash;S.cash=0;S.cur.deficit=d;bump(8,'defisit bulan ini');openNeed('Defisit bulan ini','Uangmu kurang untuk pengeluaran bulan ini.',d,false,eduEvent)}
  else eduEvent();
 }
-const EDU=[['Daftar ulang tahun ajaran baru','Biaya pendaftaran, seragam, dan buku untuk tahun ajaran baru.'],['Uang semester dan SPP','Pembayaran SPP dan uang kegiatan untuk satu semester.'],['Ujian dan sertifikasi wajib','Biaya ujian atau sertifikasi yang disyaratkan.'],['Kursus tambahan untuk anak atau adik','Biaya kursus yang sudah dijanjikan.']];
+const EDU=[['Daftar ulang tahun ajaran baru','Pendaftaran, seragam, dan buku.'],['Uang semester dan SPP','SPP dan uang kegiatan satu semester.'],['Ujian dan sertifikasi wajib','Ujian atau sertifikasi wajib.'],['Kursus tambahan untuk anak atau adik','Kursus yang sudah dijanjikan.']];
 function eduEvent(){
  const q=S.m%12;
  if(S.m>0&&(q==0||q==6)&&S.scn[S.m].ed){
   const [t,d]=EDU[S.scn[S.m].edK],amt=C.exp*C.eduM*S.scn[S.m].edA;
   S.eduN++;S.eduTot+=amt;bump(6,'biaya pendidikan');S.cur.edu=[t,amt];S.ledger.push([t,-amt]);
-  openNeed(t,'Biaya pendidikan. '+d+' Pilih cara membayarnya.',amt,true,suddenEvent);
+  openNeed(t,d,amt,true,suddenEvent);
  }else suddenEvent();
 }
 const EVENTS=[['Motor mogok dan harus servis besar',0],['Sakit dan harus berobat ke dokter',1],['Laptop atau HP rusak, tidak bisa diperbaiki',0],['Undangan nikah dan hajatan keluarga',0],['Gigi bermasalah, perlu tindakan',1],['Kulkas atau AC rusak',0],['Biaya mendadak untuk orang tua di kampung',0],['Pipa air rumah bocor dan perlu diperbaiki',0],['Hewan peliharaan perlu perawatan darurat',0],['Tagihan pajak kendaraan',0]];
@@ -393,7 +386,7 @@ function suddenEvent(){
   if(h&&S.ins){S.cur.save=orig*0.8;amt*=0.2;note=' Asuransi menanggung 80%.'}
   if(GAME_MODE=='premium'&&t.includes('Motor')&&S.vehicleIns){const cover=S.vehicleIns=='komprehensif'?0.8:0.5;S.cur.vehicleSave=amt*cover;amt*=1-cover;note+=` Asuransi kendaraan ${S.vehicleIns} menanggung ${Math.round(cover*100)}%.`;}
   bump(h?(S.ins?6:10):7,h?'masalah kesehatan'+(S.ins?'':' tanpa asuransi'):'kejadian mendadak');S.kejadian++;S.cur.ev=[t,amt];S.ledger.push([t,-amt]);
-  openNeed(t,'Kejadian tak terduga.'+note+' Pilih cara membayarnya.',amt,true,businessEvent);
+  openNeed(t,note.trim()||'Kejadian tak terduga.',amt,true,businessEvent);
  }else businessEvent();
 }
 function businessEvent(){
@@ -401,27 +394,27 @@ function businessEvent(){
  if(sc.biz){
   const t='Kerugian usaha',amt=expBase()*sc.bizLoss;
   S.cur.biz=[t,amt];S.ledger.push([t,-amt]);bump(8,'kerugian usaha');
-  openNeed(t,'Usaha merugi karena stok rusak atau pembayaran pelanggan macet. Pilih cara menutup kerugian ini.',amt,true,offerStep);
+  openNeed(t,'Stok rusak atau pelanggan telat bayar.',amt,true,offerStep);
  }else offerStep();
 }
 /* ---------- TAWARAN ---------- */
 const OFFERS=[
- {id:'kpr',once:1,grp:'rumah',min:6,make:(e)=>{return{t:'Beli rumah dengan KPR subsidi',desc:'Pindah dari kontrakan ke rumah cicilan. Sebagian cicilan menjadi ekuitas rumahmu, tapi uang muka besar dan lokasinya lebih jauh.',up:r5(e*2),parts:[['Cicilan KPR',r5(e*0.28)],['Kontrakan yang tidak dibayar lagi',-r5(e*0.25)],['Ongkos perjalanan naik (lokasi jauh)',r5(e*0.10)]],eq:r5(e*0.28*0.35),note:'Uang muka dihitung sebagai ekuitas rumah, bukan kas. Ekuitas tidak bisa dicairkan di game ini.'}}},
- {id:'murah',once:1,grp:'rumah',make:(e)=>{return{t:'Pindah ke kontrakan lebih murah di pinggiran',desc:'Sewa lebih murah, tapi perjalanan ke tempat kerja lebih jauh.',up:r5(e*0.3),parts:[['Sewa kontrakan turun',-r5(e*0.10)],['Ongkos perjalanan naik',r5(e*0.04)]]}}},
- {id:'dekat',once:1,grp:'rumah',make:(e)=>{return{t:'Pindah ke dekat tempat kerja',desc:'Sewa naik, tapi ongkos perjalanan turun dan waktumu lebih longgar untuk side job.',up:r5(e*0.25),parts:[['Sewa kontrakan naik',r5(e*0.08)],['Ongkos perjalanan turun',-r5(e*0.05)]],sideMul:1.1,note:'Side job naik sekitar 10%.'}}},
- {id:'bundle',once:1,make:(e)=>{return{t:'Paket bundling hemat (internet, TV, ponsel)',desc:'Gabungkan langganan jadi satu paket yang lebih murah.',up:0,parts:[['Tagihan langganan turun',-r5(e*0.03)]]}}},
- {id:'tagihan',once:1,min:3,make:(e)=>({t:'Bayar tagihan rutin setahun di awal',desc:'Bayar sebagian tagihan rutin di muka untuk mendapat potongan selama 12 bulan.',up:r5(e*0.25),parts:[['Penghematan tagihan selama 12 bulan',-r5(e*0.03)]],duration:12,note:'Penghematan berlaku selama 12 bulan.'})},
- {id:'transum',once:1,make:(e)=>({t:'Beralih ke transportasi umum',desc:'Gunakan transportasi umum untuk perjalanan harian. Biaya perjalanan turun, tetapi perjalanan terasa lebih melelahkan.',up:r5(e*0.10),parts:[['Biaya transportasi turun',-r5(e*0.04)]],stress:10,note:'Tingkat stres naik 10 poin saat tawaran diterima.'})},
- {id:'gadget',once:1,min:4,make:(e)=>({t:'Membeli gadget terbaru',desc:'Gadget baru membuat aktivitas harian terasa lebih nyaman, tetapi menguras kas.',up:r5(e*0.80),parts:[],stress:-10,note:'Tingkat stres turun 10 poin saat tawaran diterima.'})},
- {id:'pulsa',once:1,min:3,make:(e)=>({t:'Paket pulsa setahun dibayar di awal',desc:'Bayar paket pulsa untuk setahun sekaligus dengan biaya bulanan yang lebih hemat.',up:r5(e*0.12),parts:[['Penghematan paket pulsa selama 12 bulan',-r5(e*0.015)]],duration:12,note:'Penghematan berlaku selama 12 bulan.'})},
- {id:'gaya',make:(e)=>{return{t:'Naik gaya hidup: makan di luar dan hiburan rutin',desc:'Tidak ada keuntungan finansial, tapi bisa meredakan stres.',up:0,parts:[['Makan di luar dan hiburan',r5(e*0.06)]],stress:-20,note:'Tingkat stresmu turun 20 poin sekarang, dan stres jangka panjangmu ikut lebih rendah selama komitmen ini berjalan. Harganya: pengeluaran rutin naik setiap bulan.'}}},
- {id:'kopi',make:(e)=>({t:'Langganan kopi harian',desc:'Menambahkan anggaran rutin untuk membeli kopi setiap hari.',up:0,parts:[['Pengeluaran kopi rutin',r5(e*0.02)]],stress:-5,note:'Stres turun 5 poin saat tawaran diterima. Pengeluaran kopi menambah biaya rutin setiap bulan selama sisa permainan.'})},
- {id:'makananFancy',make:(e)=>({t:'Makanan fancy setiap bulan',desc:'Menambahkan anggaran rutin untuk menikmati makanan yang lebih mewah setiap bulan.',up:0,parts:[['Pengeluaran makanan fancy',r5(e*0.08)]],stress:-5,note:'Stres turun 5 poin saat tawaran diterima. Pengeluaran makanan fancy menambah biaya rutin setiap bulan selama sisa permainan.'})},
- {id:'branded',once:1,min:2,make:(e)=>({t:'Beli barang branded',desc:'Membeli barang bermerek yang sudah lama kamu inginkan. Biaya dibayar sekali; rasa puasnya membantu hanya dalam waktu singkat.',up:r5(e*0.35),parts:[],duration:1,stress:8,note:'Efek stres hanya berlangsung selama bulan ini; pembelian tidak menambah pengeluaran rutin.'})},
- {id:'cicilanbranded',once:1,min:3,make:(e)=>({t:'Paket belanja branded tiga bulan',desc:'Belanja barang bermerek dengan skema cicilan pendek. Pembelian memberi rasa puas sekarang, sementara kewajiban cicilan menambah tekanan sampai lunas.',up:0,parts:[['Cicilan barang branded (3 bulan)',r5(e*0.08)]],duration:3,stress:-5,monthlyStress:5,note:'Stres turun 5 poin pada bulan pembelian. Mulai bulan berikutnya, cicilan menambah 5 poin stres per bulan selama 3 bulan.'})},
- {id:'liburan',once:1,min:3,make:(e)=>({t:'Paket liburan singkat tiga bulan',desc:'Bayar paket rekreasi bertahap. Pengalaman ini membantu melepas penat, tetapi menambah pengeluaran sementara.',up:0,parts:[['Paket rekreasi (3 bulan)',r5(e*0.035)]],duration:3,stress:-7,note:'Pengeluaran tambahan dan penurunan stres berlaku selama 3 bulan.'})},
- {id:'cicilcc',min:4,make:(e)=>{const price=r5(e*0.30);return{t:'Belanja dengan kartu kredit + poin',desc:'Belanja barang kebutuhan senilai '+fmt(price)+' dengan kartu kredit. Tagihan jatuh tempo bulan berikutnya; tidak ada biaya tambahan jika dilunasi penuh. Jika masih tersisa, bunga 2,5% per bulan mulai bulan berikutnya.',up:0,parts:[],creditAmount:price,stress:-5,creditStress:5,points:Math.floor(price/10000),note:'Stres turun 5 poin pada bulan belanja. Selama saldo kartu belum lunas, tagihan menambah 5 poin stres per bulan. Mendapat 1 poin setiap Rp10.000 transaksi.'}}},
- {id:'kursus',once:1,min:3,make:()=>({t:'Kursus sertifikasi keahlian',desc:'Biaya pendidikan sekali bayar untuk meningkatkan penghasilan pokok.',up:r5(C.gaji*0.4),parts:[],chance:0.75,gajiMul:1.10,note:'Peluang lulus 75%. Jika lulus, gaji pokok naik 10% mulai bulan depan. Jika gagal, biaya hangus.'})}
+ {id:'kpr',once:1,grp:'rumah',min:6,make:(e)=>{return{t:'Beli rumah dengan KPR subsidi',desc:'Cicilan jadi milikmu, tapi uang muka besar dan lokasinya jauh.',up:r5(e*2),parts:[['Cicilan KPR',r5(e*0.28)],['Kontrakan yang tidak dibayar lagi',-r5(e*0.25)],['Ongkos perjalanan naik (lokasi jauh)',r5(e*0.10)]],eq:r5(e*0.28*0.35),note:'Uang muka jadi ekuitas rumah, tidak bisa dicairkan.'}}},
+ {id:'murah',once:1,grp:'rumah',make:(e)=>{return{t:'Pindah ke kontrakan lebih murah di pinggiran',desc:'Sewa lebih murah, perjalanan lebih jauh.',up:r5(e*0.3),parts:[['Sewa kontrakan turun',-r5(e*0.10)],['Ongkos perjalanan naik',r5(e*0.04)]]}}},
+ {id:'dekat',once:1,grp:'rumah',make:(e)=>{return{t:'Pindah ke dekat tempat kerja',desc:'Sewa naik, ongkos turun, side job naik 10%.',up:r5(e*0.25),parts:[['Sewa kontrakan naik',r5(e*0.08)],['Ongkos perjalanan turun',-r5(e*0.05)]],sideMul:1.1}}},
+ {id:'bundle',once:1,make:(e)=>{return{t:'Paket bundling hemat (internet, TV, ponsel)',desc:'Gabung langganan jadi satu paket.',up:0,parts:[['Tagihan langganan turun',-r5(e*0.03)]]}}},
+ {id:'tagihan',once:1,min:3,make:(e)=>({t:'Bayar tagihan rutin setahun di awal',desc:'Bayar di muka, hemat 12 bulan.',up:r5(e*0.25),parts:[['Penghematan tagihan selama 12 bulan',-r5(e*0.03)]],duration:12})},
+ {id:'transum',once:1,make:(e)=>({t:'Beralih ke transportasi umum',desc:'Lebih hemat, tapi lebih melelahkan.',up:r5(e*0.10),parts:[['Biaya transportasi turun',-r5(e*0.04)]],stress:10})},
+ {id:'gadget',once:1,min:4,make:(e)=>({t:'Membeli gadget terbaru',desc:'Nyaman, tapi menguras kas.',up:r5(e*0.80),parts:[],stress:-10})},
+ {id:'pulsa',once:1,min:3,make:(e)=>({t:'Paket pulsa setahun dibayar di awal',desc:'Bayar setahun di muka, lebih hemat.',up:r5(e*0.12),parts:[['Penghematan paket pulsa selama 12 bulan',-r5(e*0.015)]],duration:12})},
+ {id:'gaya',make:(e)=>{return{t:'Naik gaya hidup: makan di luar dan hiburan rutin',desc:'Tanpa untung finansial, tapi meredakan stres.',up:0,parts:[['Makan di luar dan hiburan',r5(e*0.06)]],stress:-20,note:'Stres jangka panjang ikut turun.'}}},
+ {id:'kopi',make:(e)=>({t:'Langganan kopi harian',desc:'Kopi setiap hari.',up:0,parts:[['Pengeluaran kopi rutin',r5(e*0.02)]],stress:-5,note:'Berlaku sampai akhir permainan.'})},
+ {id:'makananFancy',make:(e)=>({t:'Makanan fancy setiap bulan',desc:'Makan enak setiap bulan.',up:0,parts:[['Pengeluaran makanan fancy',r5(e*0.08)]],stress:-5,note:'Berlaku sampai akhir permainan.'})},
+ {id:'branded',once:1,min:2,make:(e)=>({t:'Beli barang branded',desc:'Barang impian, puasnya sebentar.',up:r5(e*0.35),parts:[],duration:1,stress:8,note:'Sekali bayar.'})},
+ {id:'cicilanbranded',once:1,min:3,make:(e)=>({t:'Paket belanja branded tiga bulan',desc:'Puas sekarang, cicil 3 bulan.',up:0,parts:[['Cicilan barang branded (3 bulan)',r5(e*0.08)]],duration:3,stress:-5,monthlyStress:5})},
+ {id:'liburan',once:1,min:3,make:(e)=>({t:'Paket liburan singkat tiga bulan',desc:'Rekreasi, dibayar 3 bulan.',up:0,parts:[['Paket rekreasi (3 bulan)',r5(e*0.035)]],duration:3,stress:-7})},
+ {id:'cicilcc',min:4,make:(e)=>{const price=r5(e*0.30);return{t:'Belanja dengan kartu kredit + poin',desc:'Belanja '+fmt(price)+' pakai kartu kredit. Lunasi bulan depan agar bebas bunga 2,5%.',up:0,parts:[],creditAmount:price,stress:-5,creditStress:5,points:Math.floor(price/10000),note:'1 poin tiap Rp10.000.'}}},
+ {id:'kursus',once:1,min:3,make:()=>({t:'Kursus sertifikasi keahlian',desc:'Bayar sekali untuk menaikkan gaji.',up:r5(C.gaji*0.4),parts:[],chance:0.75,gajiMul:1.10,note:'Peluang lulus 75%. Lulus: gaji +10%. Gagal: biaya hangus.'})}
 ];
 function drawOffer(m,com,last){
  const sc=S.scn[m];if(!sc.of||m<2)return null;
@@ -441,25 +434,23 @@ function offerHTML(o){
  let adv='';
  if(C.lv=='mudah'){
   const fi=Math.pow(1.05,Math.floor(S.m/12)),income=incomeFactor(S.m),after=(C.gaji*fi*S.gajiMul+C.side*fi*S.sideMul*(o.sideMul||1)*0.8)*income-(expNow()+d)-(S.ins?C.exp*0.03:0),ok=[];
-  ok.push('Perkiraan arus kas rutin setelah tawaran: <b>'+fmt(after)+'</b> per bulan.');
-  if(after<0)ok.push('Kamu akan defisit tiap bulan. Sebaiknya tolak.');
-  if(o.stress)ok.push('Tingkat stresmu sekarang '+Math.round(S.stress)+' dari 100. Tawaran ini '+(o.stress<0?'menurunkan':'menaikkan')+' stres '+Math.abs(o.stress)+' poin.');
+  ok.push('Arus kas setelahnya <b>'+fmt(after)+'</b>/bulan.');
+  if(after<0)ok.push('Defisit, sebaiknya tolak.');
   if(o.up>S.cash)ok.push('Kas belum cukup untuk biaya awal.');
-  if(S.ef<expNow()*3)ok.push('Dana darurat belum 3 bulan. Sebaiknya penuhi dulu.');
+  if(S.ef<expNow()*3)ok.push('Dana darurat belum 3 bulan.');
   adv='<div class="msg" style="margin-top:12px">Panduan: '+ok.join(' ')+'</div>';
  }
  return `<div class="alert" style="border-left-color:var(--acc)"><span class="tag" style="background:var(--acc);color:var(--acc-ink)">Tawaran baru</span><h3 style="margin-top:8px">${o.t}</h3><p class="muted sm" style="margin:4px 0 8px">${o.desc}</p>
  <ul class="ledger">${o.parts.map(p=>`<li><span>${p[0]}</span><span class="${p[1]>0?'neg':'pos'}">${sg(p[1])}</span></li>`).join('')}
- ${o.parts.length?`<li><b>Perubahan pengeluaran per bulan</b><b class="${d>0?'neg':'pos'}">${sg(d)}</b></li>`:''}
- ${o.creditAmount?`<li><span>Tagihan kartu kredit</span><span class="neg">${fmt(o.creditAmount)} · jatuh tempo bulan depan</span></li>`:''}<li><span>Biaya awal (dari kas)</span><span class="${o.up?'neg':''}">${fmt(o.up)}</span></li><li><span>Efek stres bulan ini</span><span class="${o.stress<0?'pos':'neg'}">${o.stress<0?'turun':'naik'} ${Math.abs(o.stress)} poin</span></li>${o.monthlyStress?`<li><span>Beban stres cicilan mulai bulan depan</span><span class="neg">naik ${o.monthlyStress} poin/bulan selama ${o.duration} bulan</span></li>`:''}${o.creditStress?`<li><span>Beban stres tagihan kartu</span><span class="neg">naik ${o.creditStress} poin/bulan sampai saldo lunas</span></li>`:''}${o.duration?`<li><span>Lama pengeluaran/efek</span><span>${o.duration} bulan</span></li>`:''}${o.eq?`<li><span>Ekuitas rumah bertambah per bulan</span><span class="pos">+${fmt(o.eq)}</span></li>`:''}${o.points?`<li><span>Benefit poin kartu kredit</span><span class="pos">+${o.points.toLocaleString('id-ID')} poin</span></li>`:''}</ul>
+ ${o.parts.length?`<li><b>Pengeluaran per bulan</b><b class="${d>0?'neg':'pos'}">${sg(d)}</b></li>`:''}
+ ${o.creditAmount?`<li><span>Tagihan kartu kredit</span><span class="neg">${fmt(o.creditAmount)} · jatuh tempo bulan depan</span></li>`:''}<li><span>Biaya awal</span><span class="${o.up?'neg':''}">${fmt(o.up)}</span></li><li><span>Stres</span><span class="${o.stress<0?'pos':'neg'}">${o.stress<0?'turun':'naik'} ${Math.abs(o.stress)} poin</span></li>${o.monthlyStress?`<li><span>Stres cicilan</span><span class="neg">naik ${o.monthlyStress} poin/bulan selama ${o.duration} bulan</span></li>`:''}${o.creditStress?`<li><span>Stres tagihan kartu</span><span class="neg">naik ${o.creditStress} poin/bulan sampai saldo lunas</span></li>`:''}${o.duration?`<li><span>Lama</span><span>${o.duration} bulan</span></li>`:''}${o.eq?`<li><span>Ekuitas rumah per bulan</span><span class="pos">+${fmt(o.eq)}</span></li>`:''}${o.points?`<li><span>Poin kartu kredit</span><span class="pos">+${o.points.toLocaleString('id-ID')} poin</span></li>`:''}</ul>
  ${o.note?`<p class="sm muted" style="margin-top:8px">${o.note}</p>`:''}${adv}
- <div class="row"><button class="btn pri" data-act="offyes">Terima</button><button class="btn" data-act="offno">Tolak</button></div>
- <p class="sm muted" style="margin-top:8px">Tawaran hanya berlaku sampai akhir bulan ini.</p></div>`;
+ <div class="row"><button class="btn pri" data-act="offyes">Terima</button><button class="btn" data-act="offno">Tolak</button></div></div>`;
 }
 function commitHTML(){
  return `<h3 style="margin-top:18px">Komitmen aktif</h3>`+(S.com.some(c=>c.active!==false)?`<ul class="ledger">${S.com.filter(c=>c.active!==false).map(c=>`<li><span>${c.t}</span><span class="${c.d>0?'neg':'pos'}">${c.d?(c.d>0?'+':'')+fmt(c.d)+' per bulan':'sekali bayar'}${c.until?' ('+(c.until-S.m-1)+' bulan tersisa)':''}</span></li>`).join('')}</ul>`:'<p class="sm muted">Belum ada.</p>')+(S.prop>0?`<p class="sm" style="margin-top:8px">Ekuitas rumah: <b>${fmt(S.prop)}</b> (ikut dihitung sebagai aset bersih)</p>`:'');
 }
-function pointsHTML(){return `<div class="msg" style="margin-top:14px"><b>Poin kartu kredit:</b> ${S.points.toLocaleString('id-ID')} poin tersedia. Tukarkan 100 poin untuk voucher relaksasi yang menurunkan stres 5 poin.<div style="margin-top:8px"><button class="btn pri" data-act="redeemPoints" ${S.points<100?'disabled':''}>Tukar 100 poin · −5 stres</button></div>${S.pointsSpent?`<p class="sm muted" style="margin-top:6px">Sudah ditukar: ${S.pointsSpent.toLocaleString('id-ID')} poin.</p>`:''}</div>`}
+function pointsHTML(){return `<div class="msg" style="margin-top:14px"><b>Poin kartu kredit:</b> ${S.points.toLocaleString('id-ID')} poin. 100 poin = stres −5.<div style="margin-top:8px"><button class="btn pri" data-act="redeemPoints" ${S.points<100?'disabled':''}>Tukar 100 poin · −5 stres</button></div>${S.pointsSpent?`<p class="sm muted" style="margin-top:6px">Sudah ditukar: ${S.pointsSpent.toLocaleString('id-ID')} poin.</p>`:''}</div>`}
 function offerValue(o,m=S.m){
  const rem=Math.max(0,C.thn*12-m-1),d=dSum(o),fi=Math.pow(1.05,Math.floor(m/12));
  const months=o.duration?Math.min(rem,o.duration):rem;let v=-d*months-(o.creditAmount||0);
@@ -472,7 +463,7 @@ function logSkip(o,res){S.offLog.push({m:S.m,id:o.id,t:o.t,res,d:dSum(o),up:o.up
 function takeOffer(){
  const o=S.offer;if(!o)return;
  if(o.creditAmount&&o.creditAmount>capFor(S,'kartu')){S.msg='Limit kartu kredit tidak cukup untuk transaksi ini.';return render()}
- if(o.up>S.cash){S.msg='Kas belum cukup untuk biaya awal '+fmt(o.up)+'. Pindahkan dana ke tabungan lewat tab lain, lalu coba lagi.';return render()}
+ if(o.up>S.cash){S.msg='Kas kurang untuk biaya awal '+fmt(o.up)+'.';return render()}
  const val=offerValue(o),cov0=S.ef/expNow(),cashAfter=S.cash-o.up,e0=expNow();let lulus=null;S.cash-=o.up;const d=dSum(o);S.exAdj+=d;let m='Menerima tawaran: '+o.t+'.';
  if(o.id=='kpr'){S.prop+=o.up;S.eqM+=o.eq}
  if(o.sideMul)S.sideMul*=o.sideMul;
@@ -502,14 +493,14 @@ function forceIfStuck(){
 function needHTML(art=''){
  const r=need.rem,cp=caps(),o=[
  ['cash','Pakai uang kas','Tanpa bunga',S.cash,'Sisa kas '+fmt(S.cash),'g'],
- ['ef','Ambil dana darurat','Memang untuk keadaan seperti ini',S.ef,'Tersedia '+fmt(S.ef),'g'],
- ...Object.keys(INV).map(k=>[k,'Jual '+INV[k].n,'Biaya jual '+Math.round(INV[k].fee*100)+'%, nilai bisa sedang turun · bulan lalu '+fpc(S.ret[k]),S.iv[k]*(1-INV[k].fee),'Tersedia '+fmt(S.iv[k]*(1-INV[k].fee)),'']),
- ['keluarga','Pinjam keluarga/teman','Tanda terima kasih 1% per bulan (2% jika lewat 6 bulan), plafon 1× gaji',cp.k,'Sisa plafon '+fmt(cp.k),'g'],
- ['kartu','Kartu kredit / paylater','Bunga 2,5% per bulan, plafon mengikuti dana darurat (minimal 1× gaji)',cp.c,'Sisa plafon '+fmt(cp.c),'r'],
- ['pinjol','Pinjol','Cair cepat, plafon besar (10× gaji). Bunga 9% per bulan + admin 10%',cp.p,'Bunga 9%/bln','r']];
+ ['ef','Ambil dana darurat','Memang untuk ini',S.ef,'Tersedia '+fmt(S.ef),'g'],
+ ...Object.keys(INV).map(k=>[k,'Jual '+INV[k].n,'Biaya jual '+Math.round(INV[k].fee*100)+'% · bulan lalu '+fpc(S.ret[k]),S.iv[k]*(1-INV[k].fee),'Tersedia '+fmt(S.iv[k]*(1-INV[k].fee)),'']),
+ ['keluarga','Pinjam keluarga/teman','1%/bulan, 2% setelah 6 bulan',cp.k,'Sisa plafon '+fmt(cp.k),'g'],
+ ['kartu','Kartu kredit / paylater','Bunga 2,5%/bulan',cp.c,'Sisa plafon '+fmt(cp.c),'r'],
+ ['pinjol','Pinjol','Bunga 9%/bulan + admin 10%',cp.p,'Bunga 9%/bln','r']];
  return `<div class="alert ${art?'has-art':''}"><div><h3>${need.title}</h3><p class="muted sm" style="margin:4px 0 8px">${need.desc}</p>
  <div class="muted sm">Masih perlu ditutup</div><div class="amt">${fmt(r)}</div></div>${art?`<div class="alert-art" aria-hidden="true">${art}</div>`:''}</div>
- ${C.lv=='mudah'?'<div class="msg" style="margin-top:12px">Panduan: pakai dana darurat lebih dulu, karena memang untuk ini. Kalau kurang, lanjutkan dengan kas atau jual Surat Utang. Pinjam keluarga paling murah (1% per bulan), tapi lunasi sebelum 6 bulan agar tidak naik jadi 2%. Hindari pinjol dan kartu kredit karena bunganya sangat tinggi.</div>':''}${need.title.toLowerCase().includes('pajak')?`<div class="opts"><button class="opt" data-s="tax"><span><b>Catat sebagai utang pajak</b><span class="sm muted">Tagihan tetap tercatat sebagai kewajiban dan muncul di rekap akhir.</span></span><span class="tag r">${fmt(r)}</span></button></div>`:''}<div class="opts">${o.map(([k,t,d,a,tg,c])=>`<button class="opt" data-s="${k}" ${a<1?'disabled':''}><span><b>${t}</b><span class="sm muted">${d}</span></span><span class="tag ${c}">${tg}</span></button>`).join('')}</div>`;
+ ${C.lv=='mudah'?'<div class="msg" style="margin-top:12px">Panduan: dana darurat → kas → Surat Utang → keluarga. Hindari kartu kredit dan pinjol.</div>':''}${need.title.toLowerCase().includes('pajak')?`<div class="opts"><button class="opt" data-s="tax"><span><b>Catat sebagai utang pajak</b><span class="sm muted">Dicatat sebagai utang, tanpa bunga.</span></span><span class="tag r">${fmt(r)}</span></button></div>`:''}<div class="opts">${o.map(([k,t,d,a,tg,c])=>`<button class="opt" data-s="${k}" ${a<1?'disabled':''}><span><b>${t}</b><span class="sm muted">${d}</span></span><span class="tag ${c}">${tg}</span></button>`).join('')}</div>`;
 }
 function fund(k){
  const r=need.rem,cp=caps();let t=0;
@@ -537,61 +528,60 @@ function xrow(k,title,desc,bal,fills,acts){
 function tabHTML(needArt=''){
  const t=S.tab,ex=expNow();
  if(t=='need')return needHTML(needArt);
- if(t=='sum')return `<h2>Ringkasan bulan ini</h2>${S.offer?'<div class="msg">Ada tawaran baru: '+S.offer.t+'. Buka tab Tawaran.</div>':''}<ul class="ledger">${S.ledger.map(([x,v])=>`<li><span>${x}</span><span class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${fmt(v)}</span></li>`).join('')}</ul>
+ if(t=='sum')return `<h2>Ringkasan bulan ini</h2>${S.offer?'<div class="msg">Tawaran baru: '+S.offer.t+'</div>':''}<ul class="ledger">${S.ledger.map(([x,v])=>`<li><span>${x}</span><span class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${fmt(v)}</span></li>`).join('')}</ul>
  ${netLine()}${stressLine()}${adviceHTML()}
- <p class="sm muted" style="margin-top:10px">Pilih menu di samping tokoh untuk mengisi atau mengambil dana. Tekan Akhiri bulan jika sudah selesai.</p>`;
- if(t=='off')return `<h2>Tawaran</h2><p class="muted sm">Tawaran muncul acak dan dapat mengubah kondisi keuanganmu. Timbang untung ruginya.</p>${S.offer?offerHTML(S.offer):'<p style="margin-top:12px">Tidak ada tawaran bulan ini.</p>'}${pointsHTML()}${commitHTML()}`;
- if(t=='kas')return `<h2>Tabungan (kas)</h2><p class="muted sm">Uang yang siap pakai. Tidak ada bunga dan nilainya terkikis inflasi.</p>
+ <p class="sm muted" style="margin-top:10px">Klik benda di ruangan untuk mengatur uang.</p>`;
+ if(t=='off')return `<h2>Tawaran</h2>${S.offer?offerHTML(S.offer):'<p style="margin-top:12px">Tidak ada tawaran bulan ini.</p>'}${pointsHTML()}${commitHTML()}`;
+ if(t=='kas')return `<h2>Tabungan (kas)</h2><p class="muted sm">Siap pakai, tanpa bunga.</p>
  <div class="big2" style="margin:10px 0">${fmt(S.cash)}</div>
- <ul class="ledger"><li><span>Pengeluaran rutin bulan ini</span><span>${fmt(ex)}</span></li><li><span>Kas ideal (1 bulan pengeluaran)</span><span>${fmt(ex)}</span></li>
- <li><span>Kelebihan atau kekurangan kas</span><span class="${S.cash>=ex?'pos':'neg'}">${fmt(S.cash-ex)}</span></li></ul>
- <p class="sm muted" style="margin-top:10px">Pindahkan kelebihan kas ke tab Dana darurat, Investasi, atau Utang. Ambil dari tab itu jika kas kurang.</p>`;
- if(t=='ef'){const cov=S.ef/ex;return `<h2>Dana darurat</h2><p class="muted sm">Target 6 bulan pengeluaran. Bunga kecil sekitar 0,2% per bulan.</p>
- <div class="gauge" style="height:10px;margin:12px 0"><i style="width:${clamp(cov/6,0,1)*100}%"></i></div><p class="sm muted">Cukup ${cov.toFixed(1)} bulan · Tabungan tersedia ${fmt(S.cash)}</p>`+
- xrow('ef','Saldo dana darurat','Setor dari tabungan atau tarik kembali ke tabungan',fmt(S.ef),[['Penuhi 6 bulan',ex*6-S.ef],['Maks tabungan',S.cash],['Maks dana darurat',S.ef]],[['efin','Setor','pri'],['efout','Tarik']])}
- if(t=='inv')return `<h2>Investasi</h2><p class="muted sm">Dibeli dari tabungan. Menjual dikenai biaya, dan harga bisa sedang turun.</p>${invHist()}`+
+ <ul class="ledger"><li><span>Pengeluaran rutin bulan ini</span><span>${fmt(ex)}</span></li><li><span>Kas ideal</span><span>${fmt(ex)}</span></li>
+ <li><span>Selisih</span><span class="${S.cash>=ex?'pos':'neg'}">${fmt(S.cash-ex)}</span></li></ul>`;
+ if(t=='ef'){const cov=S.ef/ex;return `<h2>Dana darurat</h2><p class="muted sm">Target: 6 bulan pengeluaran.</p>
+ <div class="gauge" style="height:10px;margin:12px 0"><i style="width:${clamp(cov/6,0,1)*100}%"></i></div><p class="sm muted">Cukup ${cov.toFixed(1)} bulan · Kas ${fmt(S.cash)}</p>`+
+ xrow('ef','Saldo dana darurat','Setor atau tarik dari kas',fmt(S.ef),[['Penuhi 6 bulan',ex*6-S.ef],['Maks tabungan',S.cash],['Maks dana darurat',S.ef]],[['efin','Setor','pri'],['efout','Tarik']])}
+ if(t=='inv')return `<h2>Investasi</h2><p class="muted sm">Beli dari kas. Menjual kena biaya.</p>${invHist()}`+
  Object.keys(INV).map(k=>xrow(k,INV[k].n,INV[k].d+' · biaya jual '+Math.round(INV[k].fee*100)+'% · bulan lalu '+fpc(S.ret[k]),fmt(S.iv[k]),[['Seperempat kas',S.cash/4],['Maks kas',S.cash],['Jual semua',S.iv[k]*(1-INV[k].fee)]],[['buy','Beli','pri'],['sell','Jual']])).join('');
- if(t=='debt')return `<h2>Utang</h2><p class="muted sm">Bayar dari tabungan, mulai dari bunga tertinggi. Pinjam hanya jika benar-benar perlu.</p>`+
+ if(t=='debt')return `<h2>Utang</h2><p class="muted sm">Lunasi bunga tertinggi dulu.</p>`+
  Object.keys(RATE).map(k=>{const c=capOf(k);return xrow(k,NAMA[k],DDESC[k]+' · sisa plafon '+fmt(c)+(k=='keluarga'&&S.kSince!=null?' · sudah '+(S.m-S.kSince)+' bulan':''),fmt(S.debt[k]),[['Lunasi',S.debt[k]],['Maks kas',S.cash]],[['pay','Bayar','pri'],['borrow','Pinjam']])}).join('')+
- (S.taxDebt>0?xrow('pajak','Utang pajak','Tagihan pajak yang belum dibayar. Tidak dikenai bunga dalam simulasi.',fmt(S.taxDebt),[['Lunasi',S.taxDebt],['Maks kas',S.cash]],[['pay','Bayar','pri']]):'');
+ (S.taxDebt>0?xrow('pajak','Utang pajak','Tanpa bunga.',fmt(S.taxDebt),[['Lunasi',S.taxDebt],['Maks kas',S.cash]],[['pay','Bayar','pri']]):'');
  if(t=='ins'){const p=Math.round(C.exp*0.03),healthLocked=S.ins&&S.m<S.insUntil,vehicleLocked=!!S.vehicleIns&&S.m<S.vehicleUntil;return `<h2>Asuransi</h2><div class="grid" style="margin-top:14px;align-items:start">
- <section class="card"><h3>Asuransi kesehatan</h3><p class="muted sm" style="margin-top:8px">Premi ${fmt(p)} per bulan. Menanggung 80% biaya kejadian medis. Komitmen minimum 3 bulan.</p><div class="msg" style="margin-top:12px"><b>Profil kesehatanmu:</b> ${PER.sehat}. ${PER.saran}</div><div class="big2" style="margin:12px 0">${S.ins?'Aktif':'Tidak aktif'}</div>${healthLocked?`<p class="sm muted" style="margin:0 0 10px">Komitmen minimum berlaku sampai akhir bulan ${S.insUntil}. Kamu dapat mengubah status setelahnya.</p>`:''}<button class="btn ${S.ins?'':'pri'}" data-act="ins" ${healthLocked?'disabled':''}>${S.ins?(healthLocked?'Aktif · komitmen berjalan':'Berhenti berlangganan'):'Aktifkan asuransi'}</button></section>
- ${GAME_MODE=='premium'?`<section class="card"><h3>Asuransi kendaraan</h3><p class="muted sm" style="margin-top:8px">Pilih perlindungan kendaraan. Komitmen minimum 3 bulan sejak diaktifkan.</p><ul class="ledger"><li><span>TLO · perlindungan 50%</span><span>${fmt(Math.round(C.exp*.005))}/bln</span></li><li><span>Komprehensif · perlindungan 80%</span><span>${fmt(Math.round(C.exp*.012))}/bln</span></li></ul><div class="big2" style="margin:12px 0">${S.vehicleIns?S.vehicleIns:'Tidak aktif'}</div>${vehicleLocked?`<p class="sm muted" style="margin:0 0 10px">Komitmen minimum berlaku sampai akhir bulan ${S.vehicleUntil}. Paket dapat diubah setelahnya.</p>`:''}<div class="opts" style="grid-template-columns:1fr"><button class="btn ${S.vehicleIns=='tlo'?'pri':''}" data-act="vehicleTlo" ${vehicleLocked||S.vehicleIns=='tlo'?'disabled':''}>${S.vehicleIns=='tlo'?'TLO aktif':`Aktifkan TLO · ${fmt(Math.round(C.exp*.005))}/bln`}</button><button class="btn ${S.vehicleIns=='komprehensif'?'pri':''}" data-act="vehicleComprehensive" ${vehicleLocked||S.vehicleIns=='komprehensif'?'disabled':''}>${S.vehicleIns=='komprehensif'?'Komprehensif aktif':`Aktifkan Komprehensif · ${fmt(Math.round(C.exp*.012))}/bln`}</button><button class="btn" data-act="vehicleNone" ${!S.vehicleIns||vehicleLocked?'disabled':''}>Nonaktifkan asuransi kendaraan</button></div></section>`:''}
+ <section class="card"><h3>Asuransi kesehatan</h3><p class="muted sm" style="margin-top:8px">Premi ${fmt(p)}/bulan · tanggung 80% biaya medis · minimal 3 bulan.</p><div class="msg" style="margin-top:12px"><b>Kesehatanmu:</b> ${PER.sehat}. ${PER.saran}</div><div class="big2" style="margin:12px 0">${S.ins?'Aktif':'Tidak aktif'}</div>${healthLocked?`<p class="sm muted" style="margin:0 0 10px">Terkunci sampai bulan ${S.insUntil}.</p>`:''}<button class="btn ${S.ins?'':'pri'}" data-act="ins" ${healthLocked?'disabled':''}>${S.ins?(healthLocked?'Aktif · komitmen berjalan':'Berhenti berlangganan'):'Aktifkan asuransi'}</button></section>
+ ${GAME_MODE=='premium'?`<section class="card"><h3>Asuransi kendaraan</h3><p class="muted sm" style="margin-top:8px">Minimal 3 bulan.</p><ul class="ledger"><li><span>TLO · perlindungan 50%</span><span>${fmt(Math.round(C.exp*.005))}/bln</span></li><li><span>Komprehensif · perlindungan 80%</span><span>${fmt(Math.round(C.exp*.012))}/bln</span></li></ul><div class="big2" style="margin:12px 0">${S.vehicleIns?S.vehicleIns:'Tidak aktif'}</div>${vehicleLocked?`<p class="sm muted" style="margin:0 0 10px">Terkunci sampai bulan ${S.vehicleUntil}.</p>`:''}<div class="opts" style="grid-template-columns:1fr"><button class="btn ${S.vehicleIns=='tlo'?'pri':''}" data-act="vehicleTlo" ${vehicleLocked||S.vehicleIns=='tlo'?'disabled':''}>${S.vehicleIns=='tlo'?'TLO aktif':`Aktifkan TLO · ${fmt(Math.round(C.exp*.005))}/bln`}</button><button class="btn ${S.vehicleIns=='komprehensif'?'pri':''}" data-act="vehicleComprehensive" ${vehicleLocked||S.vehicleIns=='komprehensif'?'disabled':''}>${S.vehicleIns=='komprehensif'?'Komprehensif aktif':`Aktifkan Komprehensif · ${fmt(Math.round(C.exp*.012))}/bln`}</button><button class="btn" data-act="vehicleNone" ${!S.vehicleIns||vehicleLocked?'disabled':''}>Nonaktifkan asuransi kendaraan</button></div></section>`:''}
  </div>`}
 }
-function netLine(){const n=S.cur.inc+S.cur.side-S.cur.exp-S.cur.prem;return `<p class="sm" style="margin-top:10px">Arus kas rutin bulan ini: <b class="${n>=0?'pos':'neg'}">${n>=0?'+':''}${fmt(n)}</b> (pemasukan dikurangi pengeluaran rutin)</p>`}
+function netLine(){const n=S.cur.inc+S.cur.side-S.cur.exp-S.cur.prem;return `<p class="sm" style="margin-top:10px">Arus kas bulan ini: <b class="${n>=0?'pos':'neg'}">${n>=0?'+':''}${fmt(n)}</b></p>`}
 function guide(){
  const ex=expNow(),c=S.cash,ef=S.ef,d=S.debt;
  return [
- [c>=ex,'Sisakan kas sebesar 1 bulan pengeluaran','Kas minimal '+fmt(ex)+' supaya tagihan bulan depan aman. Sekarang '+fmt(c)+'.'],
- [ef>=ex*3,'Isi dana darurat sampai 3 bulan pengeluaran','Butuh '+fmt(ex*3)+', baru ada '+fmt(ef)+'. Buka tab Dana darurat lalu Setor.'],
- [d.pinjol+d.kartu<1,'Lunasi pinjol dan kartu kredit','Bunganya 9% dan 2,5% per bulan, jauh di atas hasil investasi. Buka tab Utang lalu Bayar.'],
- [ef>=ex*6,'Lengkapi dana darurat sampai 6 bulan','Target '+fmt(ex*6)+'. Ini bantalan utama saat ada kejadian mendadak.'],
- [invT()>0,'Mulai investasi dari yang berisiko rendah','Mulai dengan Surat Utang, lalu Reksa Dana. Saham terakhir dan secukupnya.'],
- [S.ins,'Aktifkan asuransi kesehatan','Menanggung 80% biaya medis. '+PER.saran+' Aktifkan di tab Asuransi.']];
+ [c>=ex,'Sisakan kas sebesar 1 bulan pengeluaran','Minimal '+fmt(ex)+', sekarang '+fmt(c)+'.'],
+ [ef>=ex*3,'Isi dana darurat sampai 3 bulan pengeluaran','Butuh '+fmt(ex*3)+', baru '+fmt(ef)+'.'],
+ [d.pinjol+d.kartu<1,'Lunasi pinjol dan kartu kredit','Bunganya 9% dan 2,5% per bulan.'],
+ [ef>=ex*6,'Lengkapi dana darurat sampai 6 bulan','Target '+fmt(ex*6)+'.'],
+ [invT()>0,'Mulai investasi dari yang berisiko rendah','Surat Utang dulu, lalu Reksa Dana.'],
+ [S.ins,'Aktifkan asuransi kesehatan','Menanggung 80% biaya medis.']];
 }
 function adviceHTML(){
- if(C.lv=='sulit')return '<p class="sm muted" style="margin-top:12px">Level Sulit: tidak ada panduan. Kamu menentukan sendiri.</p>';
- if(C.lv=='normal')return `<h3 style="margin-top:18px">Saran singkat</h3><ul class="ins">${hints().map(h=>`<li>${h}</li>`).join('')}</ul>`;
+ if(C.lv=='sulit')return '<p class="sm muted" style="margin-top:12px">Level Sulit: tanpa panduan.</p>';
+ if(C.lv=='normal')return `<h3 style="margin-top:18px">Saran</h3><ul class="ins">${hints().map(h=>`<li>${h}</li>`).join('')}</ul>`;
  const g=guide(),nx=g.findIndex(x=>!x[0]);
- return `<h3 style="margin-top:18px">Panduan langkah demi langkah</h3><ol class="steps">${g.map((x,i)=>`<li class="${x[0]?'done':i==nx?'now':''}"><b>${x[0]?'Selesai: ':i==nx?'Kerjakan sekarang: ':''}${x[1]}</b><span class="sm muted">${x[0]?'':x[2]}</span></li>`).join('')}</ol>${nx<0?'<p class="sm">Semua langkah dasar beres. Pertahankan, dan tambah investasi secara rutin.</p>':''}`;
+ return `<h3 style="margin-top:18px">Langkah berikutnya</h3><ol class="steps">${g.map((x,i)=>`<li class="${x[0]?'done':i==nx?'now':''}"><b>${x[0]?'✓ ':i==nx?'Sekarang: ':''}${x[1]}</b><span class="sm muted">${i==nx?x[2]:''}</span></li>`).join('')}</ol>${nx<0?'<p class="sm">Semua langkah dasar beres.</p>':''}`;
 }
 function guideMsg(a,k){
  if(C.lv!='mudah')return '';const ex=expNow();
- if(a=='buy'&&S.ef<ex*3)return ' Panduan: dana darurat belum 3 bulan pengeluaran. Sebaiknya penuhi dulu sebelum investasi.';
- if(a=='buy'&&k=='sh'&&S.iv.sh>invT()*0.5)return ' Panduan: saham sudah lebih dari separuh investasimu. Pertimbangkan membagi ke instrumen lain.';
- if(a=='borrow'&&k=='pinjol')return ' Panduan: pinjol berbunga 9% per bulan. Hindari jika ada pilihan lain.';
- if(a=='efout'&&S.ef<ex*3)return ' Panduan: dana darurat tinggal di bawah 3 bulan. Isi kembali secepatnya.';
+ if(a=='buy'&&S.ef<ex*3)return ' Panduan: isi dana darurat 3 bulan dulu.';
+ if(a=='buy'&&k=='sh'&&S.iv.sh>invT()*0.5)return ' Panduan: saham sudah lebih dari separuh investasimu.';
+ if(a=='borrow'&&k=='pinjol')return ' Panduan: pinjol berbunga 9%/bulan, hindari.';
+ if(a=='efout'&&S.ef<ex*3)return ' Panduan: dana darurat di bawah 3 bulan.';
  return '';
 }
 function hints(){
  const ex=expNow(),h=[],cov=S.ef/ex;
- if(cov<3)h.push('Dana darurat masih di bawah 3 bulan. Isi dulu sebelum berinvestasi.');else if(cov<6)h.push('Dana darurat belum mencapai target 6 bulan.');
- if(S.debt.pinjol>0)h.push('Ada pinjol dengan bunga 9% per bulan. Lunasi secepatnya.');else if(S.debt.kartu>0)h.push('Kartu kredit berbunga 2,5% per bulan. Pertimbangkan melunasinya.');
- if(S.cash>ex*2)h.push('Kas menumpuk lebih dari 2 bulan pengeluaran. Uang menganggur tergerus inflasi.');
- if(S.cash<ex*0.3)h.push('Kas tipis. Sisakan untuk menghadapi bulan depan.');
- if(S.stress>=60)h.push('Stres tinggi. Penyebab terbesarnya biasanya utang berbunga tinggi dan dana darurat tipis. Membereskannya menurunkan stres tanpa mengeluarkan uang.');
- if(!h.length)h.push('Kondisimu seimbang bulan ini. Pertahankan.');return h;
+ if(cov<3)h.push('Dana darurat di bawah 3 bulan. Isi dulu.');else if(cov<6)h.push('Dana darurat belum 6 bulan.');
+ if(S.debt.pinjol>0)h.push('Lunasi pinjol (9%/bulan) secepatnya.');else if(S.debt.kartu>0)h.push('Lunasi kartu kredit (2,5%/bulan).');
+ if(S.cash>ex*2)h.push('Kas menumpuk. Pindahkan sebagian.');
+ if(S.cash<ex*0.3)h.push('Kas tipis. Sisakan untuk bulan depan.');
+ if(S.stress>=60)h.push('Stres tinggi. Kurangi utang dan isi dana darurat.');
+ if(!h.length)h.push('Kondisi seimbang. Pertahankan.');return h;
 }
 function render(){
  const on=!!need&&need.rem>=1,tabs=[['sum','Ringkasan',''],['kas','Tabungan',fmt(S.cash)],['ef','Dana darurat',fmt(S.ef)],['inv','Investasi',fmt(invT())],['debt','Utang',fmt(debtTotal())],['ins','Asuransi',S.ins?'Aktif':'Nonaktif'],['off','Tawaran',S.offer?'Baru':'Tidak ada']];
@@ -606,8 +596,8 @@ function act(a,k){
  if(a=='offyes')return takeOffer();if(a=='offno')return declineOffer();
  const el=$('amt_'+k),x=parseN(el&&el.value);let m='';
  if(a=='redeemPoints'){if(S.points<100){S.msg='Butuh 100 poin untuk menukar voucher relaksasi.';return render()}S.points-=100;S.pointsSpent+=100;S.cur.pointsSpent+=100;S.stress=clamp(S.stress-5,0,100);S.cur.stD.push('voucher relaksasi dari poin kartu kredit (−5)');S.msg='Voucher relaksasi ditukar. Tingkat stres turun 5 poin.';S.cur.dec.push(S.msg);dash();return render()}
- if(a=='vehicleNone'||a=='vehicleTlo'||a=='vehicleComprehensive'){if(S.vehicleIns&&S.m<S.vehicleUntil){S.msg='Asuransi kendaraan terikat komitmen minimum 3 bulan.';return render()}const next=a=='vehicleNone'?'':a=='vehicleTlo'?'tlo':'komprehensif';if(next==S.vehicleIns)return render();S.vehicleIns=next;S.vehicleUntil=S.vehicleIns?S.m+4:0;S.msg=S.vehicleIns?'Asuransi kendaraan '+S.vehicleIns+' aktif mulai bulan depan dengan komitmen minimum 3 bulan.':'Asuransi kendaraan dihentikan.';if(S.cur)S.cur.dec.push(S.msg);return render()}
- if(a=='ins'){if(S.ins&&S.m<S.insUntil){S.msg='Asuransi kesehatan terikat komitmen minimum 3 bulan.';return render()}S.ins=!S.ins;S.insUntil=S.ins?S.m+4:0;S.msg=S.ins?'Asuransi kesehatan aktif mulai bulan depan dengan komitmen minimum 3 bulan.':'Asuransi kesehatan dihentikan.';S.cur.dec.push(S.msg);return render()}
+ if(a=='vehicleNone'||a=='vehicleTlo'||a=='vehicleComprehensive'){if(S.vehicleIns&&S.m<S.vehicleUntil){S.msg='Asuransi kendaraan terikat komitmen minimum 3 bulan.';return render()}const next=a=='vehicleNone'?'':a=='vehicleTlo'?'tlo':'komprehensif';if(next==S.vehicleIns)return render();S.vehicleIns=next;S.vehicleUntil=S.vehicleIns?S.m+4:0;S.msg=S.vehicleIns?'Asuransi kendaraan '+S.vehicleIns+' aktif bulan depan (minimal 3 bulan).':'Asuransi kendaraan dihentikan.';if(S.cur)S.cur.dec.push(S.msg);return render()}
+ if(a=='ins'){if(S.ins&&S.m<S.insUntil){S.msg='Asuransi kesehatan terikat komitmen minimum 3 bulan.';return render()}S.ins=!S.ins;S.insUntil=S.ins?S.m+4:0;S.msg=S.ins?'Asuransi kesehatan aktif bulan depan (minimal 3 bulan).':'Asuransi kesehatan dihentikan.';S.cur.dec.push(S.msg);return render()}
  if(!x){S.msg='Isi jumlah dulu.';return render()}
  if(a=='efin'){const v=Math.min(x,S.cash);S.cash-=v;S.ef+=v;m='Disetor '+fmt(v)+' ke dana darurat.'}
  else if(a=='efout'){const v=Math.min(x,S.ef);S.ef-=v;S.cash+=v;m='Ditarik '+fmt(v)+' ke tabungan.'}
@@ -913,7 +903,7 @@ function yearReport(){
   ['Hasil investasi',fmt(sum(r=>r.gain)),sum(r=>r.gain)>=0?'pos':'neg'],['Perubahan aset bersih',`${delta>=0?'+':''}${fmt(delta)}`,delta>=0?'pos':'neg'],
   ['Poin kartu kredit didapat / ditukar',`${sum(r=>r.pointsEarned).toLocaleString('id-ID')} / ${sum(r=>r.pointsSpent).toLocaleString('id-ID')} poin`,'']
  ];
- const overviewHTML=`<h3 style="margin-top:16px">Ringkasan keuangan tahun ${y}</h3><p class="sm muted" style="margin-top:6px">Rangkuman pemasukan, biaya utama, dan reward sepanjang tahun.</p><ul class="ledger">${overview.map(([a,b,c])=>`<li><span>${a}</span><span class="${c}">${b}</span></li>`).join('')}</ul>`;
+ const overviewHTML=`<details class="more"><summary>Rincian tahun ${y}</summary><ul class="ledger">${overview.map(([a,b,c])=>`<li><span>${a}</span><span class="${c}">${b}</span></li>`).join('')}</ul></details>`;
  const income=(C.gaji+C.side)*Math.pow(1.05,y-1)*12;
  const g=clamp(25+delta/income*100,0,50),e=clamp(cov/6,0,1)*30,u=d<=0?20:clamp(20-d/Math.max(1,n+d)*40,0,20);
  const score=Math.round(g+e+u),gr=gradeOf(score);
@@ -929,38 +919,38 @@ function yearReport(){
  <li><span>Total utang</span><span class="${d?'neg':'pos'}">${fmt(d)}</span></li><li><span>Tingkat stres akhir tahun</span><span>${stLv(Math.round(S.stress))[0]} (${Math.round(S.stress)} dari 100)</span></li></ul>
  ${overviewHTML}
  ${chart()}
- <p class="sm muted">Nilai sementara = pertumbuhan aset (50) + kecukupan dana darurat (30) + beban utang (20). Nilai akhir ditentukan di akhir permainan lewat tujuh kriteria berbobot.</p>
  <div class="row"><button class="btn pri" id="cont">${last?'Lihat hasil akhir':'Lanjut ke tahun '+(y+1)}</button></div></div>`;
  $('cont').onclick=()=>{S.yNW=nw();last?final():monthStart()};
 }
 
 /* ---------- HASIL AKHIR ---------- */
 function final(){
- if(GAME_MODE=='premium'&&!S.taxSettled){const taxes=taxByYear(S.rec),incomeTax=taxes.reduce((a,r)=>a+r.tax,0),totalTax=(S.taxDebt||0)+incomeTax;$('stage').innerHTML=`<div class="card"><h2>Pajak akhir permainan</h2><p class="muted" style="margin-top:10px">Pajak tahunan dihitung dari (total pemasukan setahun − Rp 60.000.000) × 3%, jika hasilnya positif.</p><ul class="ledger">${taxes.map(r=>`<li><span>Tahun ${r.y}: pemasukan ${fmt(r.income)}</span><span>Pajak ${fmt(r.tax)}</span></li>`).join('')}</ul><p style="margin-top:12px">Utang pajak dari tagihan sebelumnya ${fmt(S.taxDebt||0)}. Pajak penghasilan akhir ${fmt(incomeTax)}. <b>Total kewajiban pajak ${fmt(totalTax)}.</b></p><div class="row"><button class="btn pri" id="payFinalTax">Bayar dari kas</button><button class="btn" id="deferFinalTax">Catat sebagai kewajiban</button></div><p class="sm muted" style="margin-top:8px">Kas saat ini ${fmt(S.cash)}. Sisa yang tidak tertutup akan masuk ke utang pajak.</p></div>`;$('payFinalTax').onclick=()=>{const paid=Math.min(S.cash,totalTax);S.cash-=paid;S.taxDebt=totalTax-paid;S.taxSettled=true;final()};$('deferFinalTax').onclick=()=>{S.taxDebt=totalTax;S.taxSettled=true;final()};return}
+ if(GAME_MODE=='premium'&&!S.taxSettled){const taxes=taxByYear(S.rec),incomeTax=taxes.reduce((a,r)=>a+r.tax,0),totalTax=(S.taxDebt||0)+incomeTax;$('stage').innerHTML=`<div class="card"><h2>Pajak akhir permainan</h2><p class="muted" style="margin-top:10px">Pajak = 3% × (pemasukan setahun − Rp60 juta).</p><ul class="ledger">${taxes.map(r=>`<li><span>Tahun ${r.y}: pemasukan ${fmt(r.income)}</span><span>Pajak ${fmt(r.tax)}</span></li>`).join('')}</ul><p style="margin-top:12px">Utang pajak ${fmt(S.taxDebt||0)} + pajak penghasilan ${fmt(incomeTax)} = <b>${fmt(totalTax)}</b></p><div class="row"><button class="btn pri" id="payFinalTax">Bayar dari kas</button><button class="btn" id="deferFinalTax">Catat sebagai kewajiban</button></div><p class="sm muted" style="margin-top:8px">Kas ${fmt(S.cash)}. Kekurangan jadi utang pajak.</p></div>`;$('payFinalTax').onclick=()=>{const paid=Math.min(S.cash,totalTax);S.cash-=paid;S.taxDebt=totalTax-paid;S.taxSettled=true;final()};$('deferFinalTax').onclick=()=>{S.taxDebt=totalTax;S.taxSettled=true;final()};return}
  setModeLock(false);
  const SC=computeScore(),avg=SC.total,gr=gradeRel(avg),n=nw(),d=debtTotal(),risk=(S.hist.slice(1).some(v=>v<0)||S.pinjolN>0)&&avg>=70;
  const title={A:'Ahli Napas Panjang',B:'Pengelola Handal',C:'Penyintas',D:'Hampir Tenggelam',E:(d>0||n<0)?'Jerat Utang':'Uang Belum Bekerja'}[gr];
  const tips=[];
- if(S.pinjolN)tips.push(`Kamu memakai pinjol ${S.pinjolN} kali. Bunganya 9% per bulan, jauh lebih mahal dari opsi lain. Dana darurat adalah pelindung terbaik.`);
- if(S.scores.some(s=>s.cov<3))tips.push('Dana darurat sempat di bawah 3 bulan pengeluaran. Targetkan 6 bulan sebelum mulai berinvestasi besar.');
- if(!S.ins&&S.kejadian>2)tips.push('Kejadian mendadak cukup sering terjadi. Asuransi kesehatan bisa memangkas biaya medis yang besar.');
- if(d>0)tips.push('Masih ada utang di akhir permainan. Lunasi dari bunga tertinggi terlebih dahulu.');
- if(invT()<=0)tips.push('Kamu tidak punya investasi. Uang yang menganggur di kas tergerus inflasi.');
- if(S.iv.sh>0&&S.iv.sh>invT()*0.6)tips.push('Mayoritas investasimu ada di saham. Potensinya tinggi, tapi nilainya bisa turun tajam. Jangan taruh uang yang mungkin dibutuhkan mendadak.');
- if(invT()>0&&S.iv.su>invT()*0.9)tips.push('Investasimu hampir semuanya di surat utang. Aman, tapi pertumbuhannya terbatas. Campur dengan instrumen lain untuk tujuan jangka panjang.');
- if(S.rugi>0)tips.push(`Menjual investasi saat terdesak menghabiskan biaya ${fmt(S.rugi)}.`);
+ if(S.pinjolN)tips.push(`Pinjol dipakai ${S.pinjolN} kali (bunga 9%/bulan). Dana darurat pelindung terbaik.`);
+ if(S.scores.some(s=>s.cov<3))tips.push('Dana darurat sempat di bawah 3 bulan. Targetkan 6 bulan.');
+ if(!S.ins&&S.kejadian>2)tips.push('Kejadian mendadak sering. Asuransi bisa memangkas biaya medis.');
+ if(d>0)tips.push('Masih ada utang. Lunasi dari bunga tertinggi.');
+ if(invT()<=0)tips.push('Tanpa investasi, uangmu tergerus inflasi.');
+ if(S.iv.sh>0&&S.iv.sh>invT()*0.6)tips.push('Investasimu didominasi saham: potensi tinggi, risiko tinggi.');
+ if(invT()>0&&S.iv.su>invT()*0.9)tips.push('Investasimu hampir semua di Surat Utang: aman, tapi tumbuh lambat.');
+ if(S.rugi>0)tips.push(`Menjual investasi saat terdesak memakan biaya ${fmt(S.rugi)}.`);
  const avS=S.rec.reduce((a,r)=>a+r.st,0)/Math.max(1,S.rec.length);
- if(avS>=55)tips.push('Stresmu rata-rata tinggi ('+Math.round(avS)+' dari 100). Penyebab terbesarnya biasanya utang berbunga tinggi dan dana darurat tipis. Membereskan keduanya menurunkan stres tanpa mengeluarkan uang.');
- if(!S.ins&&PER.hr>=0.4)tips.push('Kondisi kesehatan tokohmu rentan, tapi kamu tidak memakai asuransi. Biaya medis ditanggung sendiri dan menambah stres.');
- if(!tips.length)tips.push('Keputusanmu konsisten dan disiplin. Pertahankan kebiasaan ini.');
+ if(avS>=55)tips.push('Stres rata-rata tinggi ('+Math.round(avS)+'/100). Kurangi utang, isi dana darurat.');
+ if(!S.ins&&PER.hr>=0.4)tips.push('Tokohmu rentan sakit, tapi tanpa asuransi.');
+ if(!tips.length)tips.push('Keputusanmu konsisten dan disiplin. Pertahankan.');
  $('stage').innerHTML=`<div class="card"><h2>Hasil akhir: ${title}</h2>
- <div class="row" style="align-items:center"><div class="grade">${gr}</div><div><b>Nilai ${avg} dari 100 (Level ${LEVELS[C.lv].n})</b><p class="muted">Aset bersih akhirmu ${fmt(n)} (awal ${fmt(S.hist[0])}). Nilai adalah gabungan tujuh kriteria berbobot.${risk?' Catatan: kamu sempat minus atau memakai pinjol. Hasilnya bagus, tapi itu risiko yang sebaiknya dihindari.':''}</p></div></div>
- <section class="msg" style="margin-top:14px"><b>Rekap utang akhir permainan</b><ul class="ledger"><li><span>Utang selain pajak</span><span>${fmt(Math.max(0,d-(S.taxDebt||0)))}</span></li><li><span>Utang pajak</span><span>${fmt(S.taxDebt||0)}</span></li><li><b>Total utang</b><b>${fmt(d)}</b></li></ul></section>
- ${scoreHTML(SC)}
+ <div class="row" style="align-items:center"><div class="grade">${gr}</div><div><b>Nilai ${avg} dari 100 (Level ${LEVELS[C.lv].n})</b><p class="muted">Aset bersih akhir ${fmt(n)} (awal ${fmt(S.hist[0])}).${risk?' Catatan: kamu sempat minus atau memakai pinjol.':''}</p></div></div>
+ <section class="msg" style="margin-top:14px"><b>Utang akhir</b><ul class="ledger"><li><span>Utang selain pajak</span><span>${fmt(Math.max(0,d-(S.taxDebt||0)))}</span></li><li><span>Utang pajak</span><span>${fmt(S.taxDebt||0)}</span></li><li><b>Total utang</b><b>${fmt(d)}</b></li></ul></section>
+ <h3 style="margin-top:14px">Catatan</h3><ul class="ins">${tips.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul>${chart()}
+ <details class="more"><summary>Rincian nilai</summary>${scoreHTML(SC)}
  <div class="scroll"><table><tr><th>Tahun</th><th>Aset bersih</th><th>Utang</th><th>Dana darurat</th><th>Nilai sementara</th></tr>
  ${S.scores.map(s=>`<tr><td>${s.y}</td><td>${fmt(s.n)}</td><td>${fmt(s.d)}</td><td>${s.cov.toFixed(1)} bln</td><td><b>${s.gr}</b> (${s.score})</td></tr>`).join('')}</table></div>
- ${GAME_MODE=='premium'?`<p class="msg" style="margin-top:12px">Sisa utang pajak: ${fmt(S.taxDebt)} ${S.taxDebt?'masih menjadi kewajiban':'sudah dibayar penuh'}.</p>`:''}${chart()}<h3 style="margin-top:14px">Catatan untukmu</h3><ul class="ins">${tips.map(t=>`<li>${t}</li>`).join('')}</ul>
- ${bestHTML()}${insightHTML()}<div class="row"><button class="btn pri" id="again">Main lagi di tingkatan yang sama</button><button class="btn" id="chg">Ganti tingkatan</button></div></div>`;
+ </details>
+ <details class="more"><summary>Strategi terbaik</summary>${bestHTML()}</details><details class="more"><summary>Analisis lengkap</summary>${insightHTML()}</details><div class="row"><button class="btn pri" id="again">Main lagi di tingkatan yang sama</button><button class="btn" id="chg">Ganti tingkatan</button></div></div>`;
  $('again').onclick=initState;
  $('chg').onclick=()=>{LVSEL=C.lv;DURSEL=C.thn;setup()};
 }

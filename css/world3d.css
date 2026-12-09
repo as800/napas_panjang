@@ -2,7 +2,7 @@
    Semua aturan memakai html.w3d. Kalau WebGL gagal, kelas itu dihapus dan tampilan 2D lama dipakai. */
 #world,#world-labels,#hud,#month-flash,#world-toast{display:none}
 html.w3d{--panel-w:min(470px,42vw);--glass:rgba(255,255,255,.86)}
-html.w3d body,html.w3d body.playing{background:#cfe6f2;background-image:none}
+html.w3d body,html.w3d body.playing{background:var(--room-sky,#cfe6f2);background-image:none;transition:background-color .4s}
 html.w3d #world{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;outline:none}
 html.w3d .wrap,html.w3d .wrap:has(.game-layout){position:relative;z-index:2;max-width:none;min-height:0;margin:0;padding:0;background:transparent;pointer-events:none}
 html.w3d header.top,html.w3d body.playing header.top{position:fixed;z-index:6;top:12px;left:16px;right:16px;margin:0;padding:8px 12px;border-radius:14px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 20px rgba(20,35,58,.1);pointer-events:auto}
@@ -86,3 +86,8 @@ html.w3d #world-toast.show{opacity:1;transform:none}
  .wl{padding:3px 8px 4px}.wl b{font-size:11px}.wl span{font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){.wl.urg{animation:none}html.w3d #month-flash,html.w3d #world-toast{transition:none}}
+
+/* rincian yang bisa dibuka-tutup (rapor & hasil akhir) */
+html.w3d details.more{margin-top:12px;background:rgba(255,255,255,.6)}
+html.w3d details.more>summary{cursor:pointer;font-weight:700}
+html.w3d details.more[open]>summary{margin-bottom:6px}

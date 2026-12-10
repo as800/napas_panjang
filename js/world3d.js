@@ -68,6 +68,67 @@ function short(n) {
   return s + 'Rp ' + Math.round(a);
 }
 
+/* ---------- SUARA (disintesis, tanpa berkas) ---------- */
+const SFX = (() => {
+  let ctx = null, on = true;
+  try { on = localStorage.getItem('np-sound') !== 'off'; } catch (e) {}
+  function ac() {
+    if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f, at, dur, type, vol, f2) {
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime + at, o = c.createOscillator(), gn = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.012); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gn).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function noise(at, dur, vol) {
+    const c = ac(); if (!c) return;
+    const b = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), gn = c.createGain();
+    f.type = 'bandpass'; f.frequency.value = 2200; gn.gain.value = vol;
+    src.buffer = b; src.connect(f).connect(gn).connect(c.destination); src.start(c.currentTime + at);
+  }
+  const S = {
+    coin() { tone(1320, 0, 0.08, 'triangle', 0.06); tone(1760, 0.06, 0.14, 'triangle', 0.06); },
+    flip() { noise(0, 0.16, 0.25); },
+    alarm() { [0, 0.26].forEach(d => { tone(880, d, 0.13, 'square', 0.035); tone(660, d + 0.12, 0.13, 'square', 0.035); }); },
+    ding() { tone(988, 0, 0.18, 'sine', 0.07); tone(1319, 0.12, 0.3, 'sine', 0.07); },
+    click() { tone(700, 0, 0.05, 'sine', 0.035); },
+    morning() { tone(660, 0, 0.18, 'sine', 0.05); tone(880, 0.14, 0.28, 'sine', 0.05); },
+    cheer() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.3, 'triangle', 0.07)); },
+    sad() { [392, 330, 262].forEach((f, i) => tone(f, i * 0.24, 0.45, 'sine', 0.07)); }
+  };
+  let lastCoin = 0;
+  return {
+    play(n) {
+      if (!on || !S[n]) return;
+      if (n === 'coin') { const t = performance.now(); if (t - lastCoin < 150) return; lastCoin = t; }
+      try { S[n](); } catch (e) {}
+    },
+    get on() { return on; },
+    set(v) { on = v; try { localStorage.setItem('np-sound', v ? 'on' : 'off'); } catch (e) {} }
+  };
+})();
+// tombol suara di bilah atas
+(function soundButton() {
+  const hb = $id('hb'); if (!hb || !hb.parentElement) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn snd'; b.id = 'snd';
+  const paint = () => {
+    const wave = SFX.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="m16 9 5 6m0-6-5 6"/>';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>' + wave + '</svg>';
+    b.setAttribute('aria-pressed', SFX.on ? 'true' : 'false');
+    b.title = SFX.on ? 'Suara aktif (klik untuk mematikan)' : 'Suara mati (klik untuk menyalakan)';
+    b.setAttribute('aria-label', SFX.on ? 'Matikan suara' : 'Nyalakan suara');
+  };
+  b.addEventListener('click', () => { SFX.set(!SFX.on); paint(); SFX.play('click'); });
+  paint(); hb.parentElement.insertBefore(b, hb);
+})();
+
 /* ---------- ADEGAN, KAMERA, CAHAYA ---------- */
 const scene = new T.Scene();
 const SKY_DAY = new T.Color('#cfe6f2'), SKY_NIGHT = new T.Color('#1d2b48'); // SKY_DAY diganti per tokoh (applyTheme)
@@ -1121,7 +1182,9 @@ const flights = [];
 const flyLayer = new T.Group(); scene.add(flyLayer);
 let clock = 0;
 function flyCoins(from, to, n = 8, red = false) {
-  if (!from || !to || reduceMotion) return;
+  if (!from || !to) return;
+  SFX.play('coin');
+  if (reduceMotion) return;
   for (let i = 0; i < n; i++) {
     const m = new T.Mesh(COIN_GEO, red ? COIN_RED : COIN_MAT); m.castShadow = true; m.visible = false; flyLayer.add(m);
     flights.push({ m, a: from.clone(), b: to.clone().add(V((Math.random() - 0.5) * 0.3, 0, (Math.random() - 0.5) * 0.3)), t0: clock + i * 0.06, dur: 0.75, h: 1.3 + Math.random() * 0.6, spin: 6 + Math.random() * 8 });
@@ -1138,8 +1201,39 @@ function spot(key) {
   return null;
 }
 
+/* angka biaya yang melayang di atas kejadian mendadak */
+const costEl = labelsEl ? labelsEl.appendChild(Object.assign(document.createElement('div'), { className: 'wl-cost' })) : null;
+function showCost(v) {
+  if (!costEl) return;
+  costEl.innerHTML = '<span></span>'; costEl.firstChild.textContent = short(-v);
+  costUntil = clock + 2.4;
+}
+
+/* akhir permainan: konfeti untuk nilai A/B, hujan dan ruangan redup untuk D/E */
+const confetti = new T.Group(); confetti.visible = false; scene.add(confetti);
+{
+  const cols = ['#f2b705', '#e4572e', '#2bb3a3', '#2f80ed', '#f29e8e', '#9b51e0', '#ffffff'];
+  for (let i = 0; i < 140; i++) {
+    const m = new T.Mesh(new T.PlaneGeometry(0.1, 0.16), new T.MeshBasicMaterial({ color: cols[i % cols.length], side: T.DoubleSide }));
+    m.userData = { x: -3.6 + prand(i) * 7.6, z: -3.4 + prand(i + 300) * 7.4, y: prand(i + 600) * 6, v: 0.9 + prand(i + 900) * 0.9, r: prand(i + 1200) * 6 };
+    confetti.add(m);
+  }
+}
+function startFinale(gr) {
+  const good = /[AB]/.test(gr), bad = /[DE]/.test(gr);
+  finale = { good, bad };
+  if (good) { cheerUntil = clock + 1e6; slumpReport = false; confetti.visible = !reduceMotion; SFX.play('cheer'); }
+  else if (bad) { slumpReport = true; gloom = true; cheerUntil = 0; tween(1.4, k => setTod(1 - 0.45 * k)); SFX.play('sad'); }
+  else { slumpReport = false; waveUntil = clock + 3; }
+}
+function stopFinale() {
+  finale = null; gloom = false; confetti.visible = false; cheerUntil = 0; slumpReport = false;
+  if (tod < 1 && !busy) tween(0.8, k => setTod(tod + (1 - tod) * k), () => setTod(1));
+}
+
 /* ---------- STATUS & SINKRONISASI ---------- */
 let mode = 'none', busy = false, lastCash = null, tod = 1, faceKey = null, faceUntil = 0, waveUntil = 0, cheerUntil = 0, slumpReport = false;
+let shockUntil = 0, evCam = false, lastOffer = false, finale = null, gloom = false, costUntil = 0;
 let showcaseName = Object.keys(LOOKS)[Math.floor(Math.random() * Object.keys(LOOKS).length)];
 const W = { cash: 0, ef: 0, exp: 1, gaji: 1, iv: { su: 0, rd: 0, sh: 0 }, ret: { su: 0, rd: 0, sh: 0 }, debt: 0, pinjol: false, ins: false, offer: false, stress: 20, needT: '', needRem: 0 };
 const getters = {};
@@ -1164,14 +1258,26 @@ function readWorld() {
   const debt = st.debt.keluarga + st.debt.kartu + st.debt.pinjol + (st.taxDebt || 0);
   Object.assign(W, { cash: st.cash, ef: st.ef, exp, gaji: C0.gaji, iv: Object.assign({}, st.iv), ret: Object.assign({}, st.ret), debt, pinjol: st.debt.pinjol > 1, ins: !!st.ins, offer: !!st.offer, stress: st.stress, needT: n && n.rem >= 1 ? n.title : '', needRem: n && n.rem >= 1 ? n.rem : 0 });
 }
+// menu ikon bisa menggulir di layar sempit: tandai kalau masih ada ikon di kanan
+function menuHint() {
+  const m = $id('game-menu');
+  if (!m) return;
+  const f = () => m.classList.toggle('more', m.scrollWidth - m.scrollLeft - m.clientWidth > 2);
+  if (!m.dataset.hint) { m.dataset.hint = '1'; m.addEventListener('scroll', f, { passive: true }); }
+  f();
+}
+window.addEventListener('resize', () => menuHint());
+
 function sync() {
   const m = detectMode();
   if (m !== mode) onMode(m);
   readWorld();
-  const per = g('PER');
-  const name = mode === 'setup' || !per ? showcaseName : per.nama;
-  if (name !== charName) buildCharacter(name);
+  const per = g('PER'), pick = g('PERSEL'), list = g('PERSONAS');
+  const chosen = list && pick != null && list[pick] ? list[pick].nama : showcaseName;
+  const name = mode === 'setup' || !per ? chosen : per.nama;
+  if (name !== charName) { if (charName && mode === 'setup') waveUntil = clock + 2; buildCharacter(name); }
   if (name !== themeName) applyTheme(name);
+  menuHint();
   const st = g('S');
   // kas & koin
   setCoins(Math.round(Math.min(16, Math.max(0, W.cash / (W.exp * 0.25)))));
@@ -1186,9 +1292,23 @@ function sync() {
   // kejadian
   const key = W.needT;
   if (key && mode === 'play') {
-    if (key !== evKey) { buildEvent(eventKind(key)); evKey = key; evShow = 0.001; faceTo('need', 3); }
+    if (key !== evKey) {
+      buildEvent(eventKind(key)); evKey = key; evShow = 0.001; faceTo('need', 3);
+      shockUntil = clock + 1.6; showCost(W.needRem);
+      if (!evCam) { evCam = true; goCam('event', 1.1); }
+      SFX.play('alarm');
+      if (labelsEl) { labelsEl.classList.remove('alarm'); void labelsEl.offsetWidth; labelsEl.classList.add('alarm'); }
+    }
     evG.visible = true;
   } else if (evKey) { evKey = ''; }
+  if (evCam && (!key || mode !== 'play')) { evCam = false; if (mode === 'play') goCam('play', 1.2); }
+  // tawaran baru
+  if (mode === 'play' && W.offer && !lastOffer) SFX.play('ding');
+  lastOffer = mode === 'play' && W.offer;
+  // akhir permainan
+  const fin = mode === 'report' && !!$id('again');
+  if (fin && !finale) startFinale(((document.querySelector('#stage .grade') || {}).textContent || '').trim());
+  else if (!fin && finale) stopFinale();
   // kalender & laptop
   if (st && mode !== 'setup') {
     const cm = mode === 'report' ? Math.max(0, st.m - 1) : st.m; // rapor tampil setelah bulan terakhir tahun itu
@@ -1241,7 +1361,8 @@ const CAM = {
   setup: { fw: 16, fh: 12.5, phi: 1.04, theta: 0.6, t: [-0.6, 1.2, -0.4] },
   intro: { fw: 7, fh: 7.5, phi: 1.22, theta: 0.5, t: [0.2, 1.6, 0.6] },
   play: { fw: 15.5, fh: 12, phi: 1.0, theta: 0.62, t: [-0.6, 1.1, -0.5] },
-  report: { fw: 7, fh: 7.5, phi: 1.2, theta: 0.55, t: [0.2, 1.6, 0.6] }
+  report: { fw: 7, fh: 7.5, phi: 1.2, theta: 0.55, t: [0.2, 1.6, 0.6] },
+  event: { fw: 7.6, fh: 6.4, phi: 1.08, theta: 0.6, t: [1.5, 1.0, 1.35] } // tokoh dan kejadian mendadak sekaligus
 };
 // jarak kamera agar ukuran fw × fh (satuan dunia) muat di area yang tidak tertutup panel
 let freeW = 1, freeH = 1, fitKey = '';
@@ -1308,7 +1429,7 @@ function openTab(tab, key) {
   if (!st) return;
   if (tab === 'hist') { const hb = $id('hb'); if (hb && !hb.classList.contains('hide')) hb.click(); pulse(key); return; }
   if (n && n.rem >= 1 && tab !== 'need') { toast('Selesaikan kebutuhan mendadak dulu.'); pulse('need'); return; }
-  st.tab = tab; st.msg = ''; g('render')(); pulse(key); faceTo(key, 2.5); revealPanel();
+  st.tab = tab; st.msg = ''; g('render')(); pulse(key); faceTo(key, 2.5); revealPanel(); SFX.play('click');
 }
 function pulse(key) { if (OBJ[key]) OBJ[key].pulse = 1; }
 function faceTo(key, secs) { if (key === 'char') return; faceKey = key; faceUntil = clock + secs; }
@@ -1379,7 +1500,7 @@ if (typeof origEnd === 'function') {
       setTimeout(() => {
         if (mode === 'play' && s2) {
           flash('Tahun ' + (Math.floor(s2.m / 12) + 1) + ' · Bulan ' + (s2.m % 12 + 1), 'Gaji masuk. Selamat pagi!', 1300);
-          lastCash = s2.cash; flyCoins(spot('door'), spot('cash'), 10);
+          lastCash = s2.cash; flyCoins(spot('door'), spot('cash'), 10); SFX.play('morning');
           const app = $id('app'); if (app && !isMobile()) app.scrollTop = 0;
         }
         tween(1.0, k => setTod(k));
@@ -1389,7 +1510,7 @@ if (typeof origEnd === 'function') {
   };
 }
 let flipT = -1;
-function calFlip() { flipT = clock; calPage.visible = true; }
+function calFlip() { flipT = clock; calPage.visible = true; SFX.play('flip'); }
 
 /* ---------- WAKTU HARI ---------- */
 function setTod(v) {
@@ -1422,7 +1543,7 @@ function layout(dur) {
     const top = (mode === 'play' || mode === 'report') ? 150 : 76;
     freeH = h - top; oy = -top / 2;
   } else {
-    const top = (mode === 'play' || mode === 'report') ? 100 : 60;
+    const top = (mode === 'play' || mode === 'report') ? 116 : 64;
     freeH = h - top; oy = -top / 2;
   }
   camera.setViewOffset(w, h, ox, oy, w, h);
@@ -1519,6 +1640,10 @@ function frame(now) {
     f.m.rotation.x = t * f.spin; f.m.rotation.z = t * f.spin * 0.5;
     if (k >= 1) { flyLayer.remove(f.m); flights.splice(i, 1); }
   }
+  if (confetti.visible) confetti.children.forEach(m => {
+    const u = m.userData; u.y -= dt * u.v; if (u.y < 0) u.y += 6;
+    m.position.set(u.x + Math.sin(t * 1.5 + u.r) * 0.3, u.y, u.z); m.rotation.set(t * 2 + u.r, t * 3 + u.r, 0);
+  });
   animateCharacter(t, dt);
   // label
   if (labelsEl && mode === 'play') {
@@ -1543,6 +1668,10 @@ function frame(now) {
       i.o.label.style.transform = 'translate(' + i.x.toFixed(1) + 'px,' + i.y.toFixed(1) + 'px) translate(-50%,-100%)';
       i.o.label.style.visibility = i.hide ? 'hidden' : '';
     });
+    if (costEl) {
+      const on = t < costUntil; costEl.style.visibility = on ? 'visible' : 'hidden';
+      if (on) { tmp.set(EVENT_POS.x, 3.4, EVENT_POS.z).project(camera); costEl.style.transform = 'translate(' + ((tmp.x * 0.5 + 0.5) * vw).toFixed(1) + 'px,' + ((-tmp.y * 0.5 + 0.5) * vh).toFixed(1) + 'px) translate(-50%,-100%)'; }
+    }
   }
   renderer.render(scene, camera);
 }
@@ -1558,8 +1687,8 @@ function animateCharacter(t, dt) {
   let d = target - charG.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
   charG.rotation.y += d * Math.min(1, dt * 4);
   // napas & lompat
-  const cheer = t < cheerUntil;
-  ch.root.position.y = cheer ? Math.abs(Math.sin(t * 7)) * 0.35 : 0;
+  const cheer = t < cheerUntil, shock = t < shockUntil && !cheer;
+  ch.root.position.y = cheer ? Math.abs(Math.sin(t * 7)) * 0.35 : shock ? Math.abs(Math.sin((shockUntil - t) * 10)) * 0.14 * clamp01((shockUntil - t) / 0.8) : 0;
   ch.torso.scale.y = 1 + Math.sin(t * 2.2) * 0.015;
   const slump = slumpReport || stress >= 70;
   ch.torso.rotation.x = lerp(ch.torso.rotation.x, slump ? 0.1 : 0, 0.05);
@@ -1576,27 +1705,29 @@ function animateCharacter(t, dt) {
   ch.arms.forEach(({ g: a, s }) => {
     let z = s * 0.06, x = Math.sin(t * 1.6 + s) * 0.05;
     if (cheer) z = s * (2.7 + Math.sin(t * 10) * 0.15);
+    else if (shock) { z = s * (2.1 + Math.sin(t * 24) * 0.06); x = -0.25; }
     else if (wave && s === 1) z = 2.55 + Math.sin(t * 9) * 0.35;
     else if (slump) { z = s * 0.02; x = 0.15; }
     a.rotation.z = lerp(a.rotation.z, z, 0.15); a.rotation.x = lerp(a.rotation.x, x, 0.15);
   });
   // kedip
   const blink = (t % 3.7) < 0.12;
-  ch.eyes.forEach(e => { e.scale.y = blink ? 0.15 : 1; });
+  ch.eyes.forEach(e => { e.scale.y = shock ? 1.4 : blink ? 0.15 : 1; });
   // mulut sesuai stres
   if (stress < 45 || cheer) { ch.mouth.rotation.z = Math.PI; ch.mouth.scale.set(1, 1, 1); }
   else if (stress < 65) { ch.mouth.rotation.z = Math.PI; ch.mouth.scale.set(0.9, 0.2, 1); }
   else { ch.mouth.rotation.z = 0; ch.mouth.scale.set(0.9, 0.7, 1); ch.mouth.position.y = -0.21; }
   if (stress < 65 || cheer) ch.mouth.position.y = -0.17;
+  if (shock) { ch.mouth.rotation.z = 0; ch.mouth.scale.set(0.55, 1.1, 1); ch.mouth.position.y = -0.22; }
   // awan stres / kilau tenang
-  const cloudOn = mode !== 'setup' && stress >= 45 && !cheer;
+  const cloudOn = mode !== 'setup' && (stress >= 45 || gloom) && !cheer;
   ch.cloud.visible = cloudOn;
   if (cloudOn) {
-    const k = clamp01((stress - 45) / 40);
+    const k = gloom ? 1 : clamp01((stress - 45) / 40);
     ch.cloudMat.color.set('#dfe5ec').lerp(new T.Color('#4f5a6a'), k);
     ch.cloud.scale.setScalar(0.75 + k * 0.45);
     ch.cloud.position.x = Math.sin(t * 0.8) * 0.12;
-    const rain = stress >= 65;
+    const rain = stress >= 65 || gloom;
     ch.rain.forEach(r => { r.visible = rain; if (rain) { const p = ((t * 1.6 + r.userData.o) % 1); r.position.y = -0.25 - p * 0.75; } });
   }
   ch.sparks.visible = (stress < 30 || cheer) && mode !== 'setup';
@@ -1610,5 +1741,5 @@ sync();
 layout();
 requestAnimationFrame(frame);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { calKey = ''; lapKey = ''; decorCache.clear(); themeName = ''; sync(); }); // gambar bertulisan digambar ulang dengan huruf yang sudah dimuat
-window.NP3D = { sync, scene, camera, setTod, themes: Object.keys(THEMES), showcase(n) { showcaseName = n; sync(); } };
+window.NP3D = { sync, scene, camera, setTod, themes: Object.keys(THEMES), showcase(n) { const list = g('PERSONAS') || [], i = list.findIndex(p => p.nama === n); if (i >= 0 && g('pickPersona')) g('pickPersona')(i); showcaseName = n; sync(); } };
 })();

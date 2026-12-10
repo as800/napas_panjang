@@ -14,7 +14,6 @@ html.w3d .hero{padding:4px 0 14px}
 html.w3d .hero h1{font-size:clamp(28px,3vw,40px)}
 html.w3d .hero p{font-size:15px;margin-top:10px}
 html.w3d #app>.card{background:transparent;border:0;box-shadow:none;padding:0}
-html.w3d fieldset.lv:not([style]){grid-template-columns:1fr}
 html.w3d .lvo{background:rgba(255,255,255,.78)}
 
 /* tata letak permainan di dalam panel */
@@ -26,12 +25,18 @@ html.w3d .storyboard{display:block;min-height:0;padding:0;background:none;border
 html.w3d .storyboard-scene.without-art{min-height:0;margin-bottom:12px}
 html.w3d .storyboard-play{margin-top:0;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 html.w3d .storyboard-play>.alert,html.w3d .alert{background:rgba(255,255,255,.9)}
-html.w3d .game-main>.game-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:0;margin:0 0 14px}
-html.w3d .game-main>.game-menu .menu-item{min-width:0;padding:7px 8px;border-radius:10px;border:1.5px solid var(--line);background:rgba(255,255,255,.92);align-items:flex-start}
-html.w3d .game-main>.game-menu .menu-item b{font-size:13px}
-html.w3d .game-main>.game-menu .menu-item span{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.w3d .game-main>.game-menu .menu-item[aria-current="page"]{background:var(--ink);border-color:var(--ink)}
-html.w3d .game-main>.game-menu .menu-item.urg{border-color:var(--bad)}
+html.w3d .game-main>.game-menu{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 0 14px}
+html.w3d .game-main>.game-menu::-webkit-scrollbar{display:none}
+html.w3d .game-main>.game-menu .menu-item{position:relative;flex:1 0 auto;min-width:44px;width:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px 6px;border-radius:10px;border:1.5px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink)}
+html.w3d .game-main>.game-menu .menu-item .mi{display:block;width:20px;height:20px}
+html.w3d .game-main>.game-menu .menu-item .ms{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+html.w3d .game-main>.game-menu .menu-item b,html.w3d .game-main>.game-menu .menu-item span{display:none}
+html.w3d .game-main>.game-menu .menu-item:hover:not(:disabled){border-color:var(--ink)}
+html.w3d .game-main>.game-menu .menu-item[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:#fff}
+html.w3d .game-main>.game-menu .menu-item.urg{border-color:var(--bad);color:var(--bad)}
+html.w3d .game-main>.game-menu .menu-item.urg[aria-current="page"]{background:var(--bad);border-color:var(--bad);color:#fff}
+html.w3d .game-main>.game-menu .menu-item.new{box-shadow:none;border-color:var(--acc)}
+html.w3d .game-main>.game-menu .menu-item.new:after{content:"";position:absolute;top:4px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px #fff}
 html.w3d .stage .card{background:rgba(255,255,255,.9)}
 html.w3d.w3d-busy #app{pointer-events:none;opacity:.55}
 
@@ -42,8 +47,8 @@ html.w3d #hud .hud-time{padding:6px 12px;border-radius:99px;background:var(--ink
 html.w3d #hud #dash{pointer-events:auto}
 html.w3d #hud .finance-strip{display:flex;flex-wrap:wrap;gap:6px;margin:0;overflow:visible}
 html.w3d #hud .finance-item{flex:0 0 auto;min-width:0;padding:6px 10px;border-radius:11px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(20,35,58,.12)}
-html.w3d #hud .finance-item span{font-size:11px;line-height:1.2}
-html.w3d #hud .finance-item b{font-size:13px}
+html.w3d #hud .finance-item span{font-size:11.5px;line-height:1.2;font-weight:600;color:#3d4b5c}
+html.w3d #hud .finance-item b{font-size:14px;color:var(--ink)}
 
 /* label benda di dunia 3D */
 html.w3d #world-labels{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;overflow:hidden}
@@ -73,13 +78,16 @@ html.w3d #world-toast.show{opacity:1;transform:none}
 @media (max-width:820px){
  html.w3d #world,html.w3d #world-labels{height:56vh}
  html.w3d header.top,html.w3d body.playing header.top{top:8px;left:8px;right:8px;padding:6px 10px}
+ html.w3d header.top .brand{font-size:18px;white-space:nowrap}
+ html.w3d header.top .btn{padding-top:7px;padding-bottom:7px}
+ html.w3d .btn.snd{width:38px}
  html.w3d #app,html.w3d[data-mode="setup"] #app{position:relative;top:auto;right:auto;bottom:auto;width:auto;margin:calc(56vh - 16px) 8px 12px;overflow:visible;padding:16px;border-radius:18px}
- html.w3d #hud{flex-direction:row;align-items:stretch;gap:6px;left:8px;right:8px;top:58px;max-width:none;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+ html.w3d #hud{flex-direction:row;align-items:stretch;gap:6px;left:8px;right:8px;top:72px;max-width:none;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
  html.w3d #hud #dash{flex:0 0 auto}
  html.w3d #hud .finance-strip{flex-wrap:nowrap}
  html.w3d #hud .finance-item{padding:4px 8px}
- html.w3d #hud .finance-item span{font-size:10px}
- html.w3d #hud .finance-item b{font-size:12px}
+ html.w3d #hud .finance-item span{font-size:10.5px}
+ html.w3d #hud .finance-item b{font-size:13px}
  html.w3d #hud .hud-time{flex:0 0 auto;display:flex;align-items:center;font-size:12px;padding:4px 10px;border-radius:11px}
  html.w3d #month-flash{width:100vw;top:18vh}
  html.w3d #world-toast{max-width:none;right:8px;left:8px;bottom:auto;top:calc(56vh - 70px)}
@@ -91,3 +99,40 @@ html.w3d #world-toast.show{opacity:1;transform:none}
 html.w3d details.more{margin-top:12px;background:rgba(255,255,255,.6)}
 html.w3d details.more>summary{cursor:pointer;font-weight:700}
 html.w3d details.more[open]>summary{margin-bottom:6px}
+
+/* pilih tokoh & tingkatan (layar awal; juga dipakai tampilan cadangan tanpa 3D) */
+.persona-pick{display:flex;align-items:stretch;gap:8px;margin-top:10px}
+.pp-nav{flex:0 0 44px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.pp-nav:hover{border-color:var(--ink);background:#fff8dc}
+.pp-nav:focus-visible,.pp-dot:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pp-card{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:2px solid var(--ink);background:rgba(255,255,255,.92)}
+.pp-card>b{font:800 19px/1.2 "Bricolage Grotesque","DM Sans",sans-serif}
+.pp-job{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--acc);color:var(--ink);font-size:12px;font-weight:700;vertical-align:2px}
+.pp-card p{margin:6px 0 10px;font-size:14px;color:var(--muted)}
+.pp-dots{display:flex;gap:6px;align-items:center}
+.pp-dot{width:10px;height:10px;padding:0;border-radius:99px;border:0;background:#c9d1da;cursor:pointer;transition:width .2s,background-color .2s}
+.pp-dot[aria-current="true"]{width:24px;background:var(--ink)}
+fieldset.lv3{grid-template-columns:repeat(3,minmax(0,1fr))}
+fieldset.lv3 .lvo{padding:9px 10px}
+.lv-key{display:block;margin-top:6px;font-size:12px;font-weight:700;color:var(--ink)}
+@media (max-width:420px){fieldset.lv3 .lvo .sm.muted{display:none}}
+
+/* tombol suara */
+html.w3d .btn.snd{display:inline-flex;align-items:center;justify-content:center;width:42px;padding-left:0;padding-right:0}
+html.w3d .btn.snd[aria-pressed="false"]{color:var(--muted)}
+/* menu ikon yang menggulir: pudar di tepi kanan sebagai tanda masih ada isi */
+html.w3d .game-main>.game-menu.more{-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent);mask-image:linear-gradient(90deg,#000 84%,transparent)}
+
+/* kejadian mendadak: angka biaya melayang & kilatan merah di tepi layar */
+.wl-cost{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden}
+.wl-cost span{display:block;padding:6px 14px;border-radius:12px;background:var(--bad);color:#fff;font:800 24px "Bricolage Grotesque","DM Sans",sans-serif;box-shadow:0 8px 24px rgba(194,64,45,.35);animation:cost-up 2.4s ease-out forwards}
+@keyframes cost-up{0%{opacity:0;transform:translateY(16px) scale(.8)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-36px)}}
+html.w3d #world-labels.alarm{animation:alarm-edge .9s ease-out}
+@keyframes alarm-edge{0%,40%{box-shadow:inset 0 0 0 0 rgba(194,64,45,0)}15%{box-shadow:inset 0 0 140px 10px rgba(194,64,45,.55)}100%{box-shadow:inset 0 0 0 0 rgba(194,64,45,0)}}
+@media (prefers-reduced-motion:reduce){.wl-cost span,html.w3d #world-labels.alarm{animation:none}}
+
+/* HP sangat sempit: cukup lencana NP agar tombol tidak terpotong */
+@media (max-width:380px){
+ html.w3d header.top .brand{font-size:0}
+ html.w3d header.top .brand span{font-size:18px;margin-right:0}
+}

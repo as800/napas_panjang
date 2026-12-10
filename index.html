@@ -170,7 +170,8 @@ summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 .game-main .panel{background:rgba(255,255,255,.93);backdrop-filter:blur(5px)}
 .character-rail .game-menu{display:grid;grid-template-columns:1fr;gap:6px;overflow:visible;padding:0;margin:10px 0 0}
 .menu-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.72);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.9);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;backdrop-filter:blur(5px)}
-.menu-item b{font-size:14px}.menu-item span{font-size:12px;color:var(--muted);text-align:right}.menu-item[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.menu-item[aria-current="page"] span{color:var(--bg);opacity:.8}.menu-item:disabled{opacity:.4;cursor:not-allowed}.menu-item.urg{border-color:var(--bad);color:var(--bad)}.menu-item.new{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.menu-item b{font-size:14px}.menu-item span{font-size:12px;color:var(--muted);text-align:right}.menu-item[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.menu-item[aria-current="page"] span{color:var(--bg);opacity:.8}.menu-item:disabled{opacity:.4;cursor:not-allowed}.menu-item.urg{border-color:var(--bad);color:var(--bad)}.menu-item .mi,.menu-item .ms{display:none}
+.menu-item.new{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .storyboard{display:block;min-height:0;padding:20px 22px}
 .storyboard-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,280px);align-items:center;gap:20px;min-height:200px}
 .storyboard-scene.without-art{grid-template-columns:1fr;min-height:0}
@@ -213,7 +214,7 @@ const LEVELS={
  mudah:{n:'Mudah',d:'Ada panduan, beban ringan.',gaji:9000000,side:1500000,exp:5500000,kas:6000000,ef:6000000,sudden:1500000,prob:25,edu:0.4,eduM:0.30,off:0.18,vm:0.8},
  normal:{n:'Normal',d:'Ada saran, beban sedang.',gaji:9000000,side:1500000,exp:7000000,kas:4000000,ef:3000000,sudden:2000000,prob:33,edu:0.6,eduM:0.45,off:0.22,vm:1},
  sulit:{n:'Sulit',d:'Tanpa panduan, beban berat.',gaji:9000000,side:1500000,exp:8500000,kas:2000000,ef:1000000,sudden:2500000,prob:40,edu:0.8,eduM:0.55,off:0.25,vm:1.25}};
-let LVSEL='normal',DURSEL=3,GAME_MODE='premium',GAME_ACTIVE=false;
+let LVSEL='normal',DURSEL=3,GAME_MODE='premium',GAME_ACTIVE=false,PERSEL=-1;
 const LVST={mudah:0,normal:4,sulit:10},HI=[1,4],NI=[0,2,3,5,6,7,8];
 let PER;
 /* hr = peluang kejadian mendadak berupa masalah kesehatan, med = pengali biayanya, base = tekanan dasar (stres) */
@@ -265,25 +266,37 @@ function setModeLock(active){GAME_ACTIVE=active}
 /* ---------- SETUP ---------- */
 function initState(){
  const pool=GAME_MODE=='premium'?PERSONAS.filter(p=>C.emp=='wirausaha'?!!(p.income||p.bizRisk):!(p.income||p.bizRisk)):PERSONAS;
- PER=pool[Math.floor(Math.random()*pool.length)];
+ PER=PERSONAS[PERSEL]&&pool.includes(PERSONAS[PERSEL])?PERSONAS[PERSEL]:pool[Math.floor(Math.random()*pool.length)];
  S={rec:[],px:{su:[100],rd:[100],sh:[100]},ret:{su:0,rd:0,sh:0},stress:18+PER.base+LVST[C.lv],insStart:false,cur:null,tab:'sum',msg:'',m:0,cash:C.kas,ef:C.ef,iv:{su:0,rd:0,sh:0},debt:{keluarga:0,kartu:0,pinjol:0},ccGrace:0,ccShoppingStress:0,ins:false,insUntil:0,vehicleIns:'',vehicleUntil:0,hist:[],scores:[],ledger:[],pinjolN:0,kejadian:0,rugi:0,exAdj:0,gajiMul:1,sideMul:1,prop:0,eqM:0,com:[],offer:null,offLast:{},offLog:[],scn:genScn(),kSince:null,adm:0,buys:[],eduN:0,eduTot:0,taxSettled:false,taxDebt:0,points:0,pointsEarned:0,pointsSpent:0};
  S.yNW=nw();S.hist.push(nw());
  intro();
 }
+const isBizPer=p=>!!(p.income||p.bizRisk);
+const jobOf=p=>p.pekerjaan||(isBizPer(p)?'Wirausaha':'Pegawai');
+const jt=n=>'Rp '+(n/1e6).toFixed(1).replace('.0','').replace('.',',')+' jt';
+function pickPersona(i){
+ PERSEL=(i+PERSONAS.length)%PERSONAS.length;
+ const p=PERSONAS[PERSEL],el=$('pp');if(!el)return;
+ el.innerHTML=`<button class="pp-nav" type="button" data-pp="-1" aria-label="Tokoh sebelumnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="pp-card" aria-live="polite"><b>${p.nama}, ${p.umur} tahun</b><span class="pp-job">${jobOf(p)}</span><p>${p.cerita}</p>
+ <div class="pp-dots">${PERSONAS.map((q,k)=>`<button type="button" class="pp-dot" data-ppi="${k}" aria-label="Pilih ${q.nama}" aria-current="${k==PERSEL}"></button>`).join('')}</div></div>
+ <button class="pp-nav" type="button" data-pp="1" aria-label="Tokoh berikutnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+}
 function setup(){
  document.body.classList.remove('playing');document.body.style.removeProperty('--scene-bg');
  $('hb').classList.add('hide');
+ if(PERSEL<0)PERSEL=Math.floor(Math.random()*PERSONAS.length);
  app.innerHTML=`<section class="hero"><h1>Bertahan sampai gajian, lalu sampai bertahun-tahun.</h1>
  <p>Atur gaji, tagihan, dan biaya mendadak selama 1–3 tahun. Buat asetmu tumbuh dan stresmu tetap rendah.</p></section>
- <div class="card"><h2>Pilih tingkatan</h2>
- <fieldset class="lv">${Object.entries(LEVELS).map(([k,l])=>`<label class="lvo"><input type="radio" name="lv" value="${k}" ${k==LVSEL?'checked':''}><b>${l.n}</b><span class="sm muted">${l.d}</span>
- <ul class="ledger sm"><li><span>Penghasilan</span><span>${fmt(l.gaji+l.side)}</span></li><li><span>Pengeluaran rutin</span><span>${fmt(l.exp)}</span></li><li><span>Kas awal</span><span>${fmt(l.kas)}</span></li><li><span>Dana darurat</span><span>${fmt(l.ef)}</span></li><li><span>Biaya mendadak</span><span>${l.prob}%/bulan</span></li></ul></label>`).join('')}</fieldset>
- <fieldset class="lv" style="grid-template-columns:repeat(3,1fr)"><legend>Durasi permainan</legend>${[1,2,3].map(y=>`<label class="lvo"><input type="radio" name="dur" value="${y}" ${y==DURSEL?'checked':''}><b>${y} tahun</b><span class="sm muted">${y*12} bulan</span></label>`).join('')}</fieldset>
- ${GAME_MODE=='premium'?`<fieldset class="lv" style="grid-template-columns:repeat(2,1fr)"><legend>Pekerjaan</legend><label class="lvo"><input type="radio" name="emp" value="pegawai" checked><b>Pegawai</b><span class="sm muted">Penghasilan lebih stabil.</span></label><label class="lvo"><input type="radio" name="emp" value="wirausaha"><b>Wirausaha</b><span class="sm muted">Penghasilan naik turun, bisa rugi.</span></label></fieldset>`:''}
+ <div class="card"><h2>Pilih tokoh</h2><div class="persona-pick" id="pp"></div>
+ <fieldset class="lv lv3"><legend>Tingkatan</legend>${Object.entries(LEVELS).map(([k,l])=>`<label class="lvo"><input type="radio" name="lv" value="${k}" ${k==LVSEL?'checked':''}><b>${l.n}</b><span class="sm muted">${l.d}</span><span class="lv-key">Pengeluaran ${jt(l.exp)}/bln</span></label>`).join('')}</fieldset>
+ <fieldset class="lv lv3"><legend>Durasi</legend>${[1,2,3].map(y=>`<label class="lvo"><input type="radio" name="dur" value="${y}" ${y==DURSEL?'checked':''}><b>${y} tahun</b></label>`).join('')}</fieldset>
  <div class="row"><button class="btn pri" id="go">Mulai bermain</button></div></div>`;
+ pickPersona(PERSEL);
+ $('pp').onclick=e=>{const b=e.target.closest('[data-pp],[data-ppi]');if(!b)return;pickPersona(b.dataset.ppi!=null?+b.dataset.ppi:PERSEL+(+b.dataset.pp));if(window.NP3D)NP3D.sync()};
  app.querySelectorAll('input[name=lv]').forEach(r=>r.onchange=()=>LVSEL=r.value);
  app.querySelectorAll('input[name=dur]').forEach(r=>r.onchange=()=>DURSEL=+r.value);
- $('go').onclick=()=>{C=Object.assign({lv:LVSEL,thn:DURSEL,emp:GAME_MODE=='premium'?(app.querySelector('input[name=emp]:checked')||{}).value||'pegawai':'pegawai'},LEVELS[LVSEL]);initState()};
+ $('go').onclick=()=>{C=Object.assign({lv:LVSEL,thn:DURSEL,emp:isBizPer(PERSONAS[PERSEL])?'wirausaha':'pegawai'},LEVELS[LVSEL]);initState()};
 }
 
 /* ---------- DASHBOARD ---------- */
@@ -583,11 +596,14 @@ function hints(){
  if(S.stress>=60)h.push('Stres tinggi. Kurangi utang dan isi dana darurat.');
  if(!h.length)h.push('Kondisi seimbang. Pertahankan.');return h;
 }
+const MI_PATH={need:'M12 3 2 20h20zM12 10v4m0 3v.5',sum:'M4 5h16v11H4zM2 19h20M8 13l3-3 2 2 3-4',kas:'M5 11a7 6 0 0 1 14 0v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM9 17v3m6-3v3M11 6h2',ef:'M7 5h10v3H7zM6 8h12v12H6zM12 11v6m-3-3h6',inv:'M12 21v-8M12 13c-4 0-6-3-6-7 4 0 6 3 6 7zm0 0c0-4 2-7 6-7 0 4-2 7-6 7M7 21h10',debt:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6',ins:'M12 3a9 8 0 0 1 9 8H3a9 8 0 0 1 9-8zM12 11v7a2 2 0 0 0 4 0',off:'M3 6h18v13H3zM3 6l9 7 9-7'};
+const MI_SHORT={need:'Mendesak',sum:'Ringkasan',kas:'Tabungan',ef:'Darurat',inv:'Investasi',debt:'Utang',ins:'Asuransi',off:'Tawaran'};
+const menuIcon=k=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${MI_PATH[k]||''}"/></svg>`;
 function render(){
  const on=!!need&&need.rem>=1,tabs=[['sum','Ringkasan',''],['kas','Tabungan',fmt(S.cash)],['ef','Dana darurat',fmt(S.ef)],['inv','Investasi',fmt(invT())],['debt','Utang',fmt(debtTotal())],['ins','Asuransi',S.ins?'Aktif':'Nonaktif'],['off','Tawaran',S.offer?'Baru':'Tidak ada']];
  if(S.offer){const i=tabs.findIndex(t=>t[0]=='off');tabs.unshift(tabs.splice(i,1)[0])}
  if(on)tabs.unshift(['need','Mendesak',fmt(need.rem)]);
- $('game-menu').innerHTML=tabs.map(([k,l,v])=>`<button class="menu-item ${k=='need'?'urg':k=='off'&&S.offer?'new':''}" aria-current="${S.tab==k?'page':'false'}" data-tab="${k}" ${on&&k!='need'?'disabled':''}><b>${l}</b><span>${v||'&nbsp;'}</span></button>`).join('');
+ $('game-menu').innerHTML=tabs.map(([k,l,v])=>`<button class="menu-item ${k=='need'?'urg':k=='off'&&S.offer?'new':''}" aria-current="${S.tab==k?'page':'false'}" data-tab="${k}" title="${l}${v?': '+v:''}" ${on&&k!='need'?'disabled':''}>${menuIcon(k)}<b>${l}</b><em class="ms">${MI_SHORT[k]||l}</em><span>${v||'&nbsp;'}</span></button>`).join('');
  $('storyboard').innerHTML=storyboardHTML();
  $('stage').innerHTML='';
 }
@@ -950,7 +966,7 @@ function final(){
  <div class="scroll"><table><tr><th>Tahun</th><th>Aset bersih</th><th>Utang</th><th>Dana darurat</th><th>Nilai sementara</th></tr>
  ${S.scores.map(s=>`<tr><td>${s.y}</td><td>${fmt(s.n)}</td><td>${fmt(s.d)}</td><td>${s.cov.toFixed(1)} bln</td><td><b>${s.gr}</b> (${s.score})</td></tr>`).join('')}</table></div>
  </details>
- <details class="more"><summary>Strategi terbaik</summary>${bestHTML()}</details><details class="more"><summary>Analisis lengkap</summary>${insightHTML()}</details><div class="row"><button class="btn pri" id="again">Main lagi di tingkatan yang sama</button><button class="btn" id="chg">Ganti tingkatan</button></div></div>`;
+ <details class="more"><summary>Strategi terbaik</summary>${bestHTML()}</details><details class="more"><summary>Analisis lengkap</summary>${insightHTML()}</details><div class="row"><button class="btn pri" id="again">Main lagi di tingkatan yang sama</button><button class="btn" id="chg">Ganti tokoh atau tingkatan</button></div></div>`;
  $('again').onclick=initState;
  $('chg').onclick=()=>{LVSEL=C.lv;DURSEL=C.thn;setup()};
 }

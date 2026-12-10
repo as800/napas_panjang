@@ -68,50 +68,147 @@ function short(n) {
   return s + 'Rp ' + Math.round(a);
 }
 
-/* ---------- SUARA (disintesis, tanpa berkas) ---------- */
+/* ---------- SUARA & MUSIK (disintesis, tanpa berkas) ---------- */
+// Browser baru mengizinkan audio setelah sentuhan/klik pertama. Konteks audio dibuat dan
+// dibuka di sentuhan itu; sebelum terbuka, efek suara dilewati agar tidak menumpuk.
 const SFX = (() => {
-  let ctx = null, on = true;
+  let ctx = null, on = true, master = null, sfxBus = null, musBus = null, meter = null;
   try { on = localStorage.getItem('np-sound') !== 'off'; } catch (e) {}
+  // iPhone: tetap bunyi walau sakelar senyap aktif
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   function ac() {
-    if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (!ctx) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      ctx = new A();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+      master = ctx.createGain(); master.gain.value = 1;
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 1;
+      musBus = ctx.createGain(); musBus.gain.value = 0;
+      sfxBus.connect(master); musBus.connect(master); master.connect(comp).connect(ctx.destination);
+    }
     return ctx;
   }
-  function tone(f, at, dur, type, vol, f2) {
-    const c = ac(); if (!c) return;
-    const t0 = c.currentTime + at, o = c.createOscillator(), gn = c.createGain();
+  const ready = () => ctx && ctx.state === 'running';
+  function tone(f, at, dur, type, vol, f2, out) {
+    const c = ctx, t0 = c.currentTime + at, o = c.createOscillator(), gn = c.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
-    gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.012); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(gn).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(vol || 0.2, t0 + 0.012); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gn).connect(out || sfxBus); o.start(t0); o.stop(t0 + dur + 0.02);
   }
   function noise(at, dur, vol) {
-    const c = ac(); if (!c) return;
+    const c = ctx;
     const b = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
     const src = c.createBufferSource(), f = c.createBiquadFilter(), gn = c.createGain();
     f.type = 'bandpass'; f.frequency.value = 2200; gn.gain.value = vol;
-    src.buffer = b; src.connect(f).connect(gn).connect(c.destination); src.start(c.currentTime + at);
+    src.buffer = b; src.connect(f).connect(gn).connect(sfxBus); src.start(c.currentTime + at);
   }
   const S = {
-    coin() { tone(1320, 0, 0.08, 'triangle', 0.06); tone(1760, 0.06, 0.14, 'triangle', 0.06); },
-    flip() { noise(0, 0.16, 0.25); },
-    alarm() { [0, 0.26].forEach(d => { tone(880, d, 0.13, 'square', 0.035); tone(660, d + 0.12, 0.13, 'square', 0.035); }); },
-    ding() { tone(988, 0, 0.18, 'sine', 0.07); tone(1319, 0.12, 0.3, 'sine', 0.07); },
-    click() { tone(700, 0, 0.05, 'sine', 0.035); },
-    morning() { tone(660, 0, 0.18, 'sine', 0.05); tone(880, 0.14, 0.28, 'sine', 0.05); },
-    cheer() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.3, 'triangle', 0.07)); },
-    sad() { [392, 330, 262].forEach((f, i) => tone(f, i * 0.24, 0.45, 'sine', 0.07)); }
+    coin() { tone(1320, 0, 0.09, 'triangle', 0.22); tone(1760, 0.06, 0.16, 'triangle', 0.22); },
+    flip() { noise(0, 0.18, 0.9); },
+    alarm() { [0, 0.26].forEach(d => { tone(880, d, 0.13, 'square', 0.1); tone(660, d + 0.12, 0.13, 'square', 0.1); }); },
+    ding() { tone(988, 0, 0.2, 'sine', 0.26); tone(1319, 0.12, 0.34, 'sine', 0.26); },
+    click() { tone(700, 0, 0.06, 'sine', 0.14); },
+    morning() { tone(660, 0, 0.2, 'sine', 0.2); tone(880, 0.14, 0.3, 'sine', 0.2); },
+    cheer() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.34, 'triangle', 0.24)); },
+    sad() { [392, 330, 262].forEach((f, i) => tone(f, i * 0.24, 0.5, 'sine', 0.24)); }
   };
+
+  /* musik latar: progresi akor lembut, bas, dan petikan melodi pentatonik */
+  const N = { A2: 110, C3: 130.81, D3: 146.83, E3: 164.81, F2: 87.31, G2: 98, E2: 82.41, D2: 73.42,
+    A3: 220, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, Gs3: 207.65 };
+  const PROG = {
+    normal: [['C3', ['E4', 'G4', 'C4']], ['A2', ['C4', 'E4', 'A3']], ['F2', ['A3', 'C4', 'F4']], ['G2', ['B3', 'D4', 'G4']]],
+    sad: [['A2', ['C4', 'E4', 'A3']], ['D2', ['D4', 'F4', 'A3']], ['F2', ['A3', 'C4', 'F4']], ['E2', ['Gs3', 'B3', 'E4']]]
+  };
+  const MEL = { normal: [523.25, 587.33, 659.25, 783.99, 880], sad: [440, 587.33, 659.25, 880] };
+  const BPM = 84, BEAT = 60 / BPM, BAR = BEAT * 4, MUS_VOL = 0.45;
+  let mood = 'normal', playing = false, timer = 0, nextBar = 0, barNo = 0, lane = null;
+  function pad(f, t0, dur, out) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 1.004;
+    lp.type = 'lowpass'; lp.frequency.value = 1100;
+    gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(0.05, t0 + 0.5);
+    gn.gain.setValueAtTime(0.05, t0 + dur - 0.2); gn.gain.linearRampToValueAtTime(0.0001, t0 + dur + 0.4);
+    o.connect(lp); o2.connect(lp); lp.connect(gn).connect(out);
+    o.start(t0); o2.start(t0); o.stop(t0 + dur + 0.45); o2.stop(t0 + dur + 0.45);
+  }
+  function pluck(f, t0, vol, len, out) {
+    const o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(vol, t0 + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    o.connect(gn).connect(out); o.start(t0); o.stop(t0 + len + 0.02);
+  }
+  function scheduleBar(t0, i, out) {
+    const prog = PROG[mood], [root, notes] = prog[i % prog.length], mel = MEL[mood];
+    notes.forEach(n => pad(N[n], t0, BAR, out));
+    pluck(N[root], t0, 0.2, BEAT * 1.8, out); pluck(N[root], t0 + BEAT * 2, 0.16, BEAT * 1.8, out);
+    // melodi: delapan ketukan setengah, sebagian diisi; pola berulang tiap empat birama agar mudah diingat
+    let seed = (i % 8) * 9301 + 49297;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let k = 0; k < 8; k++) {
+      if (rnd() < (k % 2 ? 0.28 : 0.55)) pluck(mel[Math.floor(rnd() * mel.length)], t0 + k * BEAT / 2, 0.075, 0.7, out);
+    }
+  }
+  function tick() {
+    if (!playing || !ready()) return;
+    while (nextBar < ctx.currentTime + 1.6) { scheduleBar(nextBar, barNo++, lane); nextBar += BAR; }
+  }
+  function startMusic() {
+    if (playing || !on || !ready()) return;
+    playing = true;
+    lane = ctx.createGain(); lane.gain.value = 1; lane.connect(musBus);
+    const t = ctx.currentTime;
+    musBus.gain.cancelScheduledValues(t); musBus.gain.setValueAtTime(musBus.gain.value, t); musBus.gain.linearRampToValueAtTime(MUS_VOL, t + 1.5);
+    nextBar = t + 0.1; tick(); timer = setInterval(tick, 300);
+  }
+  function stopMusic() {
+    if (!playing) return;
+    playing = false; clearInterval(timer);
+    const old = lane, t = ctx.currentTime; lane = null;
+    old.gain.setValueAtTime(1, t); old.gain.linearRampToValueAtTime(0.0001, t + 0.4);
+    setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 700);
+  }
+
+  // buka audio pada interaksi pertama (klik, sentuh, tombol)
+  const EV = ['pointerdown', 'touchend', 'keydown', 'click'];
+  function unlock() {
+    const c = ac(); if (!c) return;
+    try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } catch (e) {}
+    const done = () => { if (!ready()) return; EV.forEach(e => document.removeEventListener(e, unlock, true)); startMusic(); };
+    if (c.state !== 'running') { const r = c.resume(); if (r && r.then) r.then(done, () => {}); } else done();
+  }
+  EV.forEach(e => document.addEventListener(e, unlock, true));
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
+    else if (ctx.state === 'suspended') ctx.resume();
+  });
+
   let lastCoin = 0;
   return {
     play(n) {
-      if (!on || !S[n]) return;
+      if (!on || !S[n] || !ready()) return;
       if (n === 'coin') { const t = performance.now(); if (t - lastCoin < 150) return; lastCoin = t; }
       try { S[n](); } catch (e) {}
     },
     get on() { return on; },
-    set(v) { on = v; try { localStorage.setItem('np-sound', v ? 'on' : 'off'); } catch (e) {} }
+    set(v) {
+      on = v; try { localStorage.setItem('np-sound', v ? 'on' : 'off'); } catch (e) {}
+      if (v) unlock(); else stopMusic();
+    },
+    // suasana musik: 'sad' untuk akhir yang buruk, 'normal' untuk lainnya
+    mood(m) { if (PROG[m]) mood = m; },
+    // untuk uji otomatis: keadaan audio dan kerasnya keluaran saat ini
+    probe() {
+      if (!ctx) return { state: 'none', music: playing };
+      if (!meter) { meter = ctx.createAnalyser(); meter.fftSize = 2048; master.connect(meter); }
+      const d = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(d);
+      let sum = 0, peak = 0; for (const x of d) { sum += x * x; peak = Math.max(peak, Math.abs(x)); }
+      return { state: ctx.state, music: playing, rms: Math.sqrt(sum / d.length), peak };
+    }
   };
 })();
 // tombol suara di bilah atas
@@ -122,10 +219,10 @@ const SFX = (() => {
     const wave = SFX.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="m16 9 5 6m0-6-5 6"/>';
     b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>' + wave + '</svg>';
     b.setAttribute('aria-pressed', SFX.on ? 'true' : 'false');
-    b.title = SFX.on ? 'Suara aktif (klik untuk mematikan)' : 'Suara mati (klik untuk menyalakan)';
-    b.setAttribute('aria-label', SFX.on ? 'Matikan suara' : 'Nyalakan suara');
+    b.title = SFX.on ? 'Musik dan suara aktif (klik untuk mematikan)' : 'Musik dan suara mati (klik untuk menyalakan)';
+    b.setAttribute('aria-label', SFX.on ? 'Matikan musik dan suara' : 'Nyalakan musik dan suara');
   };
-  b.addEventListener('click', () => { SFX.set(!SFX.on); paint(); SFX.play('click'); });
+  b.addEventListener('click', () => { SFX.set(!SFX.on); paint(); setTimeout(() => SFX.play('click'), 30); });
   paint(); hb.parentElement.insertBefore(b, hb);
 })();
 
@@ -1223,11 +1320,12 @@ function startFinale(gr) {
   const good = /[AB]/.test(gr), bad = /[DE]/.test(gr);
   finale = { good, bad };
   if (good) { cheerUntil = clock + 1e6; slumpReport = false; confetti.visible = !reduceMotion; SFX.play('cheer'); }
-  else if (bad) { slumpReport = true; gloom = true; cheerUntil = 0; tween(1.4, k => setTod(1 - 0.45 * k)); SFX.play('sad'); }
+  else if (bad) { slumpReport = true; gloom = true; cheerUntil = 0; tween(1.4, k => setTod(1 - 0.45 * k)); SFX.play('sad'); SFX.mood('sad'); }
   else { slumpReport = false; waveUntil = clock + 3; }
 }
 function stopFinale() {
   finale = null; gloom = false; confetti.visible = false; cheerUntil = 0; slumpReport = false;
+  SFX.mood('normal');
   if (tod < 1 && !busy) tween(0.8, k => setTod(tod + (1 - tod) * k), () => setTod(1));
 }
 
@@ -1741,5 +1839,5 @@ sync();
 layout();
 requestAnimationFrame(frame);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { calKey = ''; lapKey = ''; decorCache.clear(); themeName = ''; sync(); }); // gambar bertulisan digambar ulang dengan huruf yang sudah dimuat
-window.NP3D = { sync, scene, camera, setTod, themes: Object.keys(THEMES), showcase(n) { const list = g('PERSONAS') || [], i = list.findIndex(p => p.nama === n); if (i >= 0 && g('pickPersona')) g('pickPersona')(i); showcaseName = n; sync(); } };
+window.NP3D = { sync, scene, camera, setTod, sfx: SFX, themes: Object.keys(THEMES), showcase(n) { const list = g('PERSONAS') || [], i = list.findIndex(p => p.nama === n); if (i >= 0 && g('pickPersona')) g('pickPersona')(i); showcaseName = n; sync(); } };
 })();
